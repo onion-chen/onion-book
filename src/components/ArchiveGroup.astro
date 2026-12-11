@@ -1,0 +1,22 @@
+---
+import type { ArchiveEntry } from '../utils/types';
+import PostListItem from './PostListItem.astro';
+
+interface Props {
+  year: number;
+  items: ArchiveEntry[];
+}
+
+const { year, items } = Astro.props;
+---
+
+<section class="year-group" aria-labelledby={`archive-year-${year}`}>
+  <h2 id={`archive-year-${year}`}>{year} 年</h2>
+  <ul class="entry-list">
+    {
+      items.map((item) => (
+        <PostListItem post={item.post} number={item.number} />
+      ))
+    }
+  </ul>
+</section>

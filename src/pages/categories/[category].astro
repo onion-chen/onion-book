@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { CATEGORIES, categoryLabel } from '../../config';
+import { getPostsByCategory } from '../../utils/posts';
+import type { CategoryKey } from '../../utils/types';
+
+interface Props {
+  category: CategoryKey;
+}
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { category: category.key },
+    props: { category: category.key },
+  }));
+}
+
+const { category } = Astro.props;
+const label = categoryLabel(category);
+const posts = await getPostsByCategory(category);
+---
+
+<BaseLayout title={label} description={`洋葱书中「${label}」分类的全部文章。`} active="categories">
+  <section class="content-page">
+    <div class="wrap">
+      <h1 class="page-title">{label}</h1>
+      <p class="page-meta">共 {posts.length} 篇文章</p>
+
+      {
+        posts.length > 0 ? (
+          <ul class="entry-list">
+            {posts.map((post, index) => (
+              <PostListItem post={post} number={index + 1} />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="暂无相关文章"
+            description="这个分类下还没有文章，归档页里有全部已发布内容。"
+            actionHref="/posts/"
+            actionLabel="查看全部文章"
+          />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

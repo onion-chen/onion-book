@@ -1,0 +1,22 @@
+---
+import type { PostSummary } from '../utils/types';
+import { formatDate } from '../utils/format';
+import CategoryBadge from './CategoryBadge.astro';
+
+interface Props {
+  post: PostSummary;
+  number: number;
+}
+
+const { post, number } = Astro.props;
+const archiveNumber = `No.${String(number).padStart(3, '0')}`;
+---
+
+<li class="entry">
+  <span class="entry__no">{archiveNumber}</span>
+  <a class="entry__title" href={`/posts/${post.slug}/`}>{post.title}</a>
+  <div class="entry__meta">
+    <time datetime={post.pubDate.toISOString()}>{formatDate(post.pubDate)}</time>
+    <CategoryBadge category={post.category} />
+  </div>
+</li>

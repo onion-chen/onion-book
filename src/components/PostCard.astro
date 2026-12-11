@@ -1,0 +1,24 @@
+---
+import type { PostSummary } from '../utils/types';
+import { formatDate } from '../utils/format';
+import CategoryBadge from './CategoryBadge.astro';
+
+interface Props {
+  post: PostSummary;
+  emphasis?: boolean;
+}
+
+const { post, emphasis = false } = Astro.props;
+const href = `/posts/${post.slug}/`;
+---
+
+<article class:list={['card', 'stack-4']}>
+  <div class="page-meta">
+    <time datetime={post.pubDate.toISOString()}>{formatDate(post.pubDate)}</time>
+    <span class="sep" aria-hidden="true"></span>
+    <CategoryBadge category={post.category} />
+  </div>
+  <h3><a href={href}>{post.title}</a></h3>
+  <p class:list={[{ 'about-lead': emphasis }]}>{post.description}</p>
+  <a class="card__link" href={href} aria-label={`阅读全文：${post.title}`}>阅读全文</a>
+</article>

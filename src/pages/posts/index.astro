@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchiveGroup from '../../components/ArchiveGroup.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getArchiveGroups } from '../../utils/posts';
+
+const groups = await getArchiveGroups();
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+---
+
+<BaseLayout title="文章" description="洋葱书的全部已发布文章，按年份归档。" active="posts">
+  <section class="content-page">
+    <div class="wrap">
+      <h1 class="page-title">文章</h1>
+      <p class="page-meta">
+        <span>共 {total} 篇已发布</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>按年份归档，新文章在前</span>
+      </p>
+
+      {
+        groups.length > 0 ? (
+          groups.map((group) => <ArchiveGroup year={group.year} items={group.items} />)
+        ) : (
+          <EmptyState
+            title="文章正在路上"
+            description="第一篇笔记还在整理中，可以先了解这个站点是为什么而写。"
+            actionHref="/about/"
+            actionLabel="了解洋葱书"
+          />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

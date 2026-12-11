@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+
+const directions = ['GIS 与空间数据', '前端工程', '后端与服务', '工具与效率'];
+---
+
+<BaseLayout title="关于" description={SITE.description} active="about">
+  <article class="content-page">
+    <div class="wrap">
+      <h1 class="page-title">关于洋葱书</h1>
+
+      <div class="about-grid">
+        <div class="about-lead stack-4">
+          <p>洋葱书是一名 GIS 开发者的工程笔记：把坐标系、空间数据与地图渲染里容易含糊的地方逐层写清楚。</p>
+          <p>这里记录空间数据与工程实践：从投影选型、前端渲染到后端服务与日常工具，尽量给出可执行的判断顺序。</p>
+          <p><a class="btn btn--primary" href={`mailto:${SITE.email}`}>写邮件</a></p>
+        </div>
+
+        <ul class="topic-facts">
+          {directions.map((direction) => <li>{direction}</li>)}
+        </ul>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

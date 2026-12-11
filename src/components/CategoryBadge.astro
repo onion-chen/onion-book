@@ -1,0 +1,12 @@
+---
+import type { CategoryKey } from '../utils/types';
+import { categoryLabel } from '../config';
+
+interface Props {
+  category: CategoryKey;
+}
+
+const { category } = Astro.props;
+---
+
+<a class="pill" href={`/categories/${category}/`}>{categoryLabel(category)}</a>

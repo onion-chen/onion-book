@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getPostsByTag, getTagStats } from '../../utils/posts';
+
+interface Props {
+  tag: string;
+}
+
+export async function getStaticPaths() {
+  const stats = await getTagStats();
+
+  return stats.map((stat) => ({
+    params: { tag: stat.tag },
+    props: { tag: stat.tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const posts = await getPostsByTag(tag);
+---
+
+<BaseLayout title={tag} description={`洋葱书中带有「${tag}」标签的全部文章。`} active="tags">
+  <section class="content-page">
+    <div class="wrap">
+      <h1 class="page-title">{tag}</h1>
+      <p class="page-meta">共 {posts.length} 篇文章</p>
+
+      {
+        posts.length > 0 ? (
+          <ul class="entry-list">
+            {posts.map((post, index) => (
+              <PostListItem post={post} number={index + 1} />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="暂无相关文章"
+            description="这个标签下还没有文章，归档页里有全部已发布内容。"
+            actionHref="/posts/"
+            actionLabel="查看全部文章"
+          />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

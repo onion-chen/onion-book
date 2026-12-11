@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getTagStats } from '../../utils/posts';
+
+const stats = await getTagStats();
+---
+
+<BaseLayout title="标签" description="洋葱书的全部文章标签，按文章数排序。" active="tags">
+  <section class="content-page">
+    <div class="wrap">
+      <h1 class="page-title">标签</h1>
+      <p class="page-meta">共 {stats.length} 个标签</p>
+
+      {
+        stats.length > 0 ? (
+          <ul class="taxonomy-list">
+            {stats.map((stat) => (
+              <li>
+                <a href={stat.url}>
+                  <span>{stat.tag}</span>
+                  <span class="count">{stat.count} 篇</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="暂无标签"
+            description="文章发布后，写作时标注的标签会汇总到这里。"
+            actionHref="/posts/"
+            actionLabel="查看全部文章"
+          />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
