@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import { SITE } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -29,11 +30,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <div class="search-feedback">
           <p id="search-page-status" class="search-status" aria-live="polite">输入至少 2 个字符</p>
-          <a href="/search/" id="clear-search" hidden>清除筛选</a>
+          <a href={sitePath('/search/')} id="clear-search" hidden>清除筛选</a>
         </div>
         <ul id="search-page-results" class="search-results"></ul>
         <p class="search-fallback" data-search-fallback>
-          搜索需要 JavaScript 支持。你仍可以前往<a href="/posts/">文章归档</a>浏览全部文章。
+          搜索需要 JavaScript 支持。你仍可以前往<a href={sitePath('/posts/')}>文章归档</a>浏览全部文章。
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../utils/format';
 import { categoryLabel } from '../config';
@@ -26,12 +27,12 @@ const { post, prev, next, related, headings } = Astro.props;
           <span>发布于 {formatDate(post.pubDate)}</span>
           {post.updatedDate && <span>更新于 {formatDate(post.updatedDate)}</span>}
           <span class="sep" aria-hidden="true"></span>
-          <a class="pill pill--accent" href={`/categories/${post.category}/`}>{categoryLabel(post.category)}</a>
+          <a class="pill pill--accent" href={sitePath(`/categories/${post.category}/`)}>{categoryLabel(post.category)}</a>
           <span>{post.readingMinutes} 分钟阅读</span>
         </div>
         <ul class="pill-row">
           {post.tags.map((tag) => (
-            <li><a class="pill" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a></li>
+            <li><a class="pill" href={sitePath(`/tags/${encodeURIComponent(tag)}/`)}>{tag}</a></li>
           ))}
         </ul>
         <p class="about-lead" data-pagefind-weight="5">{post.description}</p>
@@ -51,7 +52,7 @@ const { post, prev, next, related, headings } = Astro.props;
           <span class="t-small muted">标签</span>
           <ul class="pill-row">
             {post.tags.map((tag) => (
-              <li><a class="pill" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a></li>
+              <li><a class="pill" href={sitePath(`/tags/${encodeURIComponent(tag)}/`)}>{tag}</a></li>
             ))}
           </ul>
         </div>
@@ -59,7 +60,7 @@ const { post, prev, next, related, headings } = Astro.props;
         <nav data-pagefind-ignore class="adjacent" aria-label="上一篇与下一篇">
           {
             prev ? (
-              <a href={`/posts/${prev.slug}/`}>
+              <a href={sitePath(`/posts/${prev.slug}/`)}>
                 <span>上一篇 · 更早</span>
                 <strong>{prev.title}</strong>
               </a>
@@ -69,7 +70,7 @@ const { post, prev, next, related, headings } = Astro.props;
           }
           {
             next ? (
-              <a href={`/posts/${next.slug}/`}>
+              <a href={sitePath(`/posts/${next.slug}/`)}>
                 <span>下一篇 · 更新</span>
                 <strong>{next.title}</strong>
               </a>

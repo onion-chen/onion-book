@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/site.css';
 import { SITE } from '../config';
@@ -25,26 +26,26 @@ const navItems = SITE.nav;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta name="og:image" content="/favicon.svg" />
+    <meta name="og:image" content={sitePath('/favicon.svg')} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#content">跳到正文</a>
     <header class="site-head">
       <div class="wrap site-head__bar">
-        <a class="brand" href="/"><img src="/favicon.svg" width="37" height="37" alt="" />{SITE.name}</a>
+        <a class="brand" href={sitePath('/')}><img src={sitePath('/favicon.svg')} width="37" height="37" alt="" />{SITE.name}</a>
         <nav class="site-nav" aria-label="主导航">
           {
             navItems.map((item) => (
-              <a href={item.href} aria-current={(['tags','categories'].includes(active ?? '') ? 'posts' : active) === item.key ? 'page' : undefined}>
+              <a href={sitePath(item.href)} aria-current={(['tags','categories'].includes(active ?? '') ? 'posts' : active) === item.key ? 'page' : undefined}>
                 {item.label}
               </a>
             ))
           }
         </nav>
-        {active !== 'search' && <form class="header-search" action="/search/" method="get" role="search">
+        {active !== 'search' && <form class="header-search" action={sitePath('/search/')} method="get" role="search">
           <input type="search" name="q" placeholder="搜索全站" aria-label="搜索全站" autocomplete="off" />
           <button type="submit" aria-label="搜索">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -64,10 +65,10 @@ const navItems = SITE.nav;
       <div class="wrap site-footer__inner">
         <span class="site-footer__brand">{SITE.name}</span>
         <nav aria-label="页脚导航">
-          <a href="/posts/">文章归档</a>
-          <a href="/categories/">分类</a>
-          <a href="/tags/">标签</a>
-          <a href="/about/">关于</a>
+          <a href={sitePath('/posts/')}>文章归档</a>
+          <a href={sitePath('/categories/')}>分类</a>
+          <a href={sitePath('/tags/')}>标签</a>
+          <a href={sitePath('/about/')}>关于</a>
         </nav>
 
         <span>&copy; {year}</span>

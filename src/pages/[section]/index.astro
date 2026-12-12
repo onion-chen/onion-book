@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config';
 import { catalog } from '../../utils/catalog';
@@ -19,7 +20,7 @@ const items = section === 'learn' ? lessons : published.filter(item => item.coll
     {section === 'learn' && <h2>坐标基础</h2>}
     <ul class="taxonomy-list">
       {items.map(item => (
-        <li><a href={`/${section}/${item.id}/`}>
+        <li><a href={sitePath(`/${section}/${item.id}/`)}>
           <div>
             {item.collection === 'learn' && <small>第 {item.data.order} 节　</small>}
             <strong>{item.data.title}</strong>

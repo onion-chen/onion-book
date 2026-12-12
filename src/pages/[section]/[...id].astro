@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Coordinates from '../../components/Coordinates.astro';
@@ -25,20 +26,20 @@ const { title, description, related } = entry.data;
   <article class="content-page" data-pagefind-body data-pagefind-filter={`type:${section.label}`}>
     <div class="wrap">
       <header>
-        <a class="breadcrumb" href={section.href}>{section.label}</a>
+        <a class="breadcrumb" href={sitePath(section.href)}>{section.label}</a>
         {entry.collection === 'learn' && <span> / 坐标基础 / 第 {index + 1} 节</span>}
         <h1 class="page-title" data-pagefind-meta="title">{title}</h1>
       </header>
       {entry.collection === 'learn' ? (
         <details data-pagefind-ignore>
           <summary>章节目录</summary>
-          {chapters.map(item => <a class="resource" href={`/learn/${item.id}/`}>{item.data.title}</a>)}
+          {chapters.map(item => <a class="resource" href={sitePath(`/learn/${item.id}/`)}>{item.data.title}</a>)}
         </details>
       ) : <Coordinates mode={entry.collection} />}
       <div class="article-prose"><Content /></div>
       {index >= 0 && <nav class="adjacent" data-pagefind-ignore>
-        {chapters[index-1] && <a href={`/learn/${chapters[index-1].id}/`}>上一节　{chapters[index-1].data.title}</a>}
-        {chapters[index+1] && <a href={`/learn/${chapters[index+1].id}/`}>下一节　{chapters[index+1].data.title}</a>}
+        {chapters[index-1] && <a href={sitePath(`/learn/${chapters[index-1].id}/`)}>上一节　{chapters[index-1].data.title}</a>}
+        {chapters[index+1] && <a href={sitePath(`/learn/${chapters[index+1].id}/`)}>下一节　{chapters[index+1].data.title}</a>}
       </nav>}
       <Related ids={related} />
     </div>

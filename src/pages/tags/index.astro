@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import { getTagStats } from '../../utils/posts';
@@ -17,7 +18,7 @@ const stats = await getTagStats();
           <ul class="taxonomy-list">
             {stats.map((stat) => (
               <li>
-                <a href={stat.url}>
+                <a href={sitePath(stat.url)}>
                   <span>{stat.tag}</span>
                   <span class="count">{stat.count} 篇</span>
                 </a>

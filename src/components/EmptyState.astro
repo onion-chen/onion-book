@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 interface Props {
   title: string;
   description: string;
@@ -12,5 +13,5 @@ const { title, description, actionHref, actionLabel } = Astro.props;
 <div class="search-fallback stack-4">
   <p class="t-card">{title}</p>
   <p class="t-body">{description}</p>
-  <p><a href={actionHref}>{actionLabel}</a></p>
+  <p><a href={sitePath(actionHref)}>{actionLabel}</a></p>
 </div>

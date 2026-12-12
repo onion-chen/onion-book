@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 interface Props {
   tag: string;
   count?: number;
@@ -8,7 +9,7 @@ const { tag, count } = Astro.props;
 const href = `/tags/${encodeURIComponent(tag)}/`;
 ---
 
-<a class="pill" href={href}>
+<a class="pill" href={sitePath(href)}>
   <span>{tag}</span>
   {typeof count === 'number' && <span class="muted">{count}</span>}
 </a>

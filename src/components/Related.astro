@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import { catalog } from '../utils/catalog';
 interface Props { ids: string[] }
 const { ids } = Astro.props;
@@ -9,7 +10,7 @@ const { resources } = await catalog();
     <h2>继续探索</h2>
     {ids.map(id => {
       const item = resources.get(id)!;
-      return <a class="resource" href={item.url}><small>{item.label}</small>{item.title}</a>;
+      return <a class="resource" href={sitePath(item.url)}><small>{item.label}</small>{item.title}</a>;
     })}
   </section>
 )}

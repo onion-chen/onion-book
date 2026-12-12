@@ -1,3 +1,5 @@
+import { sitePath } from '../utils/site-path';
+
 type PagefindResult = {
   url: string;
   excerpt: string;
@@ -6,7 +8,7 @@ type PagefindResult = {
 
 type PagefindModule = {
   init?: () => Promise<void>;
-  options?: (options: { excerptLength: number }) => Promise<void>;
+  options?: (options: { excerptLength: number; baseUrl: string }) => Promise<void>;
   search: (query: string, options?: { filters: { type: string } }) => Promise<{ results: Array<{ data: () => Promise<PagefindResult> }> }>;
 };
 
@@ -26,10 +28,10 @@ if (input && results && statusEl && scope && clear) {
 
   const load = () => {
     pagefind ??= (async () => {
-      const url = '/pagefind/pagefind.js';
+      const url = sitePath('/pagefind/pagefind.js');
       const mod = (await import(/* @vite-ignore */ url)) as PagefindModule;
       if (typeof mod.init === 'function') await mod.init();
-      if (typeof mod.options === 'function') await mod.options({ excerptLength: 30 });
+      if (typeof mod.options === 'function') await mod.options({ excerptLength: 30, baseUrl: sitePath('/') });
       return mod;
     })();
     return pagefind;
@@ -69,7 +71,7 @@ if (input && results && statusEl && scope && clear) {
         link.href = item.url;
         const title = document.createElement('strong');
         const labels: Record<string, string> = { posts: '博客', learn: '知识库', tools: '工具', lab: '实验室' };
-        title.textContent = labels[new URL(item.url, location.href).pathname.split('/')[1]] + '　' + (item.meta.title ?? item.url);
+        title.textContent = labels[new URL(item.url, location.href).pathname.slice(sitePath('/').length).split('/')[0]] + '　' + (item.meta.title ?? item.url);
         const excerpt = document.createElement('span');
         excerpt.innerHTML = item.excerpt;
         link.append(title, excerpt);
@@ -95,7 +97,6 @@ if (input && results && statusEl && scope && clear) {
   scope.value = params.get('type') ?? '';
   if (scope.selectedIndex < 0) scope.selectedIndex = 0;
   input.value = params.get('q') ?? '';
-  clear.href = '/search/';
   clear.onclick = (event) => {
     event.preventDefault();
     scope.value = '';

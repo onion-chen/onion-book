@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArchiveGroup from '../../components/ArchiveGroup.astro';
 import EmptyState from '../../components/EmptyState.astro';
@@ -27,22 +28,22 @@ const tags = await getTagStats();
               <span class="filter-label">分类</span>
               <div class="filter-links">
                 {categories.map((category) => (
-                  <a href={category.url}>
+                  <a href={sitePath(category.url)}>
                     {category.label}<span>{category.count}</span>
                   </a>
                 ))}
-                <a class="filter-all" href="/categories/">全部</a>
+                <a class="filter-all" href={sitePath('/categories/')}>全部</a>
               </div>
             </div>
             <div class="filter-row">
               <span class="filter-label">标签</span>
               <div class="filter-links">
                 {tags.map((tag) => (
-                  <a href={tag.url}>
+                  <a href={sitePath(tag.url)}>
                     {tag.tag}<span>{tag.count}</span>
                   </a>
                 ))}
-                <a class="filter-all" href="/tags/">全部</a>
+                <a class="filter-all" href={sitePath('/tags/')}>全部</a>
               </div>
             </div>
           </section>
