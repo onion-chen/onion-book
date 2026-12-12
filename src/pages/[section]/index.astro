@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import { catalog } from '../../utils/catalog';
+
+export function getStaticPaths() {
+  return SITE.nav.filter(item => item.key !== 'posts').map(item => ({
+    params: { section: item.key }, props: { title: item.label },
+  }));
+}
+const section = Astro.params.section as 'learn' | 'tools' | 'lab';
+const { title } = Astro.props;
+const { lessons, published } = await catalog();
+const items = section === 'learn' ? lessons : published.filter(item => item.collection === section);
+---
+<BaseLayout title={title} active={section}>
+  <section class="content-page"><div class="wrap">
+    <h1 class="page-title">{title}</h1>
+    {section === 'learn' && <h2>坐标基础</h2>}
+    <ul class="taxonomy-list">
+      {items.map(item => (
+        <li><a href={`/${section}/${item.id}/`}>
+          <div>
+            {item.collection === 'learn' && <small>第 {item.data.order} 节　</small>}
+            <strong>{item.data.title}</strong>
+            <p class="page-meta">{item.data.description}</p>
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a></li>
+      ))}
+    </ul>
+  </div></section>
+</BaseLayout>

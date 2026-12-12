@@ -4,20 +4,24 @@ import { formatDate } from '../utils/format';
 import { categoryLabel } from '../config';
 import type { PostSummary } from '../utils/types';
 
+import Related from '../components/Related.astro';
+
 interface Props {
+  related: string[];
+  headings: { depth: number; slug: string; text: string }[];
   post: PostSummary;
   prev: PostSummary | null;
   next: PostSummary | null;
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, related, headings } = Astro.props;
 ---
 
 <BaseLayout title={post.title} description={post.description} active="posts">
-  <article class="content-page" data-pagefind-body>
+  <article class="content-page" data-pagefind-body data-pagefind-filter="type:博客">
     <div class="wrap">
       <header class="article">
-        <h1 class="page-title" data-pagefind-weight="10">{post.title}</h1>
+        <h1 class="page-title" data-pagefind-meta="title" data-pagefind-weight="10">{post.title}</h1>
         <div class="page-meta">
           <span>发布于 {formatDate(post.pubDate)}</span>
           {post.updatedDate && <span>更新于 {formatDate(post.updatedDate)}</span>}
@@ -35,10 +39,15 @@ const { post, prev, next } = Astro.props;
 
       <div class="article">
         <div class="article-prose">
+          {headings.some(h => h.depth === 2) && <details data-pagefind-ignore>
+            <summary>文章目录</summary>
+            {headings.filter(h => h.depth === 2).map(h => <a class="resource" href={'#' + h.slug}>{h.text}</a>)}
+          </details>}
           <slot />
         </div>
 
-        <div class="article-foot" data-pagefind-weight="3">
+        <Related ids={related} />
+        <div data-pagefind-ignore class="article-foot" data-pagefind-weight="3">
           <span class="t-small muted">标签</span>
           <ul class="pill-row">
             {post.tags.map((tag) => (
@@ -47,7 +56,7 @@ const { post, prev, next } = Astro.props;
           </ul>
         </div>
 
-        <nav class="adjacent" aria-label="上一篇与下一篇">
+        <nav data-pagefind-ignore class="adjacent" aria-label="上一篇与下一篇">
           {
             prev ? (
               <a href={`/posts/${prev.slug}/`}>

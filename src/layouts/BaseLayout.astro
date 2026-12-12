@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/source-serif-4';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/site.css';
 import { SITE } from '../config';
@@ -7,19 +6,13 @@ import { SITE } from '../config';
 interface Props {
   title?: string;
   description?: string;
-  active?: 'posts' | 'tags' | 'categories' | 'search' | 'about';
+  active?: 'learn' | 'tools' | 'lab' | 'posts' | 'tags' | 'categories' | 'search' | 'about';
 }
 
 const { title, description = SITE.description, active } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}：GIS 开发者的工程笔记`;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}：技术博客、知识库与在线工具`;
 const year = 2026;
-const navItems = [
-  { key: 'posts', label: '文章', href: '/posts/' },
-  { key: 'tags', label: '标签', href: '/tags/' },
-  { key: 'categories', label: '分类', href: '/categories/' },
-  { key: 'search', label: '搜索', href: '/search/' },
-  { key: 'about', label: '关于', href: '/about/' },
-] as const;
+const navItems = SITE.nav;
 ---
 
 <!doctype html>
@@ -34,23 +27,32 @@ const navItems = [
     <meta property="og:description" content={description} />
     <meta name="og:image" content="/favicon.svg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f7f5f0" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#content">跳到正文</a>
     <header class="site-head">
       <div class="wrap site-head__bar">
-        <a class="brand" href="/">{SITE.name}<span>Onion Book</span></a>
+        <a class="brand" href="/"><img src="/favicon.svg" width="37" height="37" alt="" />{SITE.name}</a>
         <nav class="site-nav" aria-label="主导航">
           {
             navItems.map((item) => (
-              <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
+              <a href={item.href} aria-current={(['tags','categories'].includes(active ?? '') ? 'posts' : active) === item.key ? 'page' : undefined}>
                 {item.label}
               </a>
             ))
           }
         </nav>
+        {active !== 'search' && <form class="header-search" action="/search/" method="get" role="search">
+          <input type="search" name="q" placeholder="搜索全站" aria-label="搜索全站" autocomplete="off" />
+          <button type="submit" aria-label="搜索">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 3 3" stroke-linecap="round" />
+            </svg>
+          </button>
+        </form>}
       </div>
     </header>
 
@@ -62,12 +64,12 @@ const navItems = [
       <div class="wrap site-footer__inner">
         <span class="site-footer__brand">{SITE.name}</span>
         <nav aria-label="页脚导航">
-          <a href="/posts/">文章</a>
-          <a href="/tags/">标签</a>
+          <a href="/posts/">文章归档</a>
           <a href="/categories/">分类</a>
+          <a href="/tags/">标签</a>
           <a href="/about/">关于</a>
         </nav>
-        <a class="mail" href="mailto:onionbook@example.com">写邮件</a>
+
         <span>&copy; {year}</span>
       </div>
     </footer>

@@ -1,5 +1,12 @@
+const calendar = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai' });
+
+export function siteDate(date: Date) {
+  return Object.fromEntries(calendar.formatToParts(date).map(part => [part.type, part.value]));
+}
+
 export function formatDate(date: Date): string {
-  return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+  const { year, month, day } = siteDate(date);
+  return `${year} 年 ${month} 月 ${day} 日`;
 }
 
 // 入参是统一序列的 0 基下标，编号从 No.001 开始展示。

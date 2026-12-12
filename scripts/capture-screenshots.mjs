@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const BASE = 'http://localhost:4321';
+const BASE = process.argv[2] ?? 'http://localhost:4321';
 const OUT = 'docs/screenshots';
 mkdirSync(OUT, { recursive: true });
 
@@ -26,14 +26,17 @@ for (const [name, url] of [
   ['home', '/'],
   ['archive', '/posts/'],
   ['article', '/posts/coordinate-systems-guide/'],
-  ['search', '/search/'],
+  ['search', '/search/?q=坐标'],
+  ['lesson', '/learn/coordinates/order/'],
+  ['tool', '/tools/coordinate-check/'],
+  ['lab', '/lab/axis-swap/'],
 ]) {
   await page.goto(BASE + url, { waitUntil: 'networkidle' });
   await page.screenshot({ path: `${OUT}/${name}-desktop.png` });
 }
 
 await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-await page.locator('.notes-index').scrollIntoViewIfNeeded();
+await page.locator('.feed').scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${OUT}/home-notes.png` });
 
 await page.setViewportSize({ width: 390, height: 844 });

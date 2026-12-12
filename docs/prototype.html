@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洋葱书 · 交互原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182d29;font:16px/1.75 "Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,nav,.actions,footer{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #d9e6df;justify-content:space-between}
+a{color:#103d36;text-underline-offset:6px}
+header a,footer a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+[aria-current]{font-weight:bold;text-decoration:underline}
+.brand{font-size:23px;font-weight:bold;gap:10px}
+button,input{font:inherit;border-radius:7px;padding:8px 14px;min-height:44px}
+button{cursor:pointer;color:white;background:#103d36;border:0}
+button:disabled{opacity:.55;cursor:default}
+input{width:100%;border:1px solid #708681;background:white}
+main{padding-block:44px;min-height:65vh}
+section{max-width:720px;margin:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;max-width:none}
+.panel{background:#e9f5ef;border-radius:16px;padding:clamp(18px,3vw,36px)}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.3;letter-spacing:-.03em;margin:14px 0 24px}
+h2{margin:32px 0 12px;font-size:22px}
+p{color:#526861;line-height:1.85;font-size:17px}
+.actions{margin-top:20px;gap:12px}
+.grid{display:block;width:100%;background:white;margin-bottom:18px;border:1px solid #adccc0}
+output{display:block;margin:12px 0;min-height:56px}
+.row{display:block;border-top:1px solid #d9e6df;padding:18px 0;text-decoration:none;font-size:18px;font-weight:bold}
+.row:hover{text-decoration:underline}
+small{color:#526861;font-size:14px;font-weight:400;margin-right:16px}
+footer{padding:22px 0;border-top:1px solid #d9e6df;justify-content:space-between}
+:focus-visible{outline:3px solid #137569;outline-offset:3px}
+@media(max-width:760px){
+  nav{order:3;width:100%;justify-content:space-between;gap:4px}
+  header{gap:6px;padding:10px 0}
+  main{padding:24px 0}
+  .split{display:block}
+  .panel{margin-top:24px}
+  .row small{display:block}
+}
+</style>
+<header>
+  <a class="brand" href="#home">
+    <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="#103d36"/>
+      <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" d="M24 37Q18 31 7 31V15Q17 15 24 22Q31 15 41 15V31Q30 31 24 37V22M13 16Q20 8 24 14Q28 8 35 16M12 23Q18 23 24 29Q30 23 36 23"/>
+    </svg>洋葱书
+  </a>
+  <nav aria-label="栏目"><a href="#blog">博客</a><a href="#learn">知识库</a><a href="#tool">工具</a><a href="#lab">实验室</a></nav>
+  <a href="#search">搜索本站</a>
+</header>
+<main tabindex="-1"></main>
+<footer><small>洋葱书 · 设计原型</small><a href="#home">返回首页</a></footer>
+<script>
+const main=document.querySelector('main')
+const items=[
+  ['article','博客','坐标系与投影的工程化理解'],
+  ['astro','博客','Astro 内容集合实战'],
+  ['intro','知识库','第一节　经度与纬度'],
+  ['order','知识库','第二节　坐标顺序'],
+  ['tool','工具','经纬度检查'],
+  ['lab','实验室','交换坐标轴']
+]
+const rows=list=>list.map(([id,type,title])=>'<a class="row" href="#'+id+'"><small>'+type+'</small>'+title+'</a>').join('')
+const reading={
+  article:['同一个地点可能有多种数字表示。遇到点位偏移，先核对数据源的坐标参考系、单位和轴顺序，再决定是否需要投影转换。','order','学习如何检查坐标顺序'],
+  astro:['把文章标题、日期和分类写进 Markdown 的元数据。构建时校验字段，可以在发布前发现拼错的分类。','blog','返回博客'],
+  intro:['经度表示东西方向，纬度表示南北方向。以十进制度数记录时，经度范围为 −180° 到 180°，纬度范围为 −90° 到 90°。','order','下一节　坐标顺序'],
+  order:['地点没有变化，两个数的位置却可能变了。39.9, 116.4 若按经度在前读取，纬度将超过 90°。请先查阅数据源的轴定义。','tool','打开经纬度检查']
+}
+function demo(id){
+  const lab=id==='lab'
+  const start=lab?'30, 60':'39.9, 116.4'
+  const title={home:'地图上的点，<br>为什么跑偏了？',lab:'交换坐标轴',tool:'经纬度检查'}[id]
+  const explanation=lab?'橙色圆点代表当前顺序，绿色方块代表交换后的顺序。横轴为经度，纵轴为纬度。平面示意图不代表实际距离。':'假如第二个数是纬度，116.4° 就超出了范围。试着交换两个数，再看点位。范围合法也需要核对数据源。'
+  main.innerHTML=`<section class="split"><div><small>空间数据专题</small><h1>${title}</h1><p>${explanation}</p>
+    <div class="actions"><a href="#article">阅读工程案例</a><a href="${lab?'#tool':'#lab'}">${lab?'检查坐标':'试试交换坐标轴'}</a></div></div>
+    <div class="panel">
+    <svg class="grid" viewBox="0 0 360 180" role="img" aria-label="经纬度网格，中心为零度">
+      <defs><pattern id="lines" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c2ded4"/></pattern></defs>
+      <rect width="360" height="180" fill="url(#lines)"/>
+      <path d="M0 90H360M180 0V180" stroke="#709687"/>
+      <g font-size="11" fill="#526861"><text x="5" y="85">180°W</text><text x="318" y="85">180°E</text><text x="186" y="14">90°N</text><text x="186" y="174">90°S</text></g>
+      <g id="points"></g>
+    </svg>
+    <label for="pair">经度，纬度（十进制度）</label>
+    <input id="pair" value="${start}" autocomplete="off">
+    <output aria-live="polite"></output>
+    <div class="actions"><button id="swap">交换顺序</button><button id="again">重置</button>${lab?'':'<button id="copy">复制结果</button>'}</div>
+    </div></section>`
+  const input=main.querySelector('input'), out=main.querySelector('output')
+  const points=main.querySelector('#points'),swap=main.querySelector('#swap'),copy=main.querySelector('#copy')
+  function draw(){
+    const parts=input.value.trim().split(/\s*[,，]\s*|\s+/)
+    const valid=parts.length===2&&parts.every(n=>/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(n)&&Number.isFinite(+n))
+    points.replaceChildren()
+    swap.disabled=!valid
+    if(copy)copy.disabled=true
+    if(!valid){out.textContent='请填写两个数，例如 116.4, 39.9';return}
+    const [x,y]=parts.map(Number)
+    const ok=(a,b)=>Math.abs(a)<=180&&Math.abs(b)<=90
+    const current=ok(x,y),other=ok(y,x)
+    if(current)points.innerHTML=`<circle cx="${180+x}" cy="${90-y}" r="6" fill="#e9823d" stroke="#663817"/>`
+    if(lab&&other)points.innerHTML+=`<rect x="${175+y}" y="${85-x}" width="10" height="10" stroke="#103d36" fill="none" stroke-width="2"/>`
+    out.textContent=current?(other?'两种顺序均合法，请核对数据源。':'当前数值范围合法。'):(other?'纬度越界，请检查是否需要交换顺序。':'两种顺序均越界，请核对单位和原数据。')
+    if(lab)out.textContent+=' 交换后为 '+y+', '+x+(other?'。':'，超出范围。')
+    if(copy)copy.disabled=!current
+    swap.onclick=()=>{input.value=parts.reverse().join(', ');draw()}
+  }
+  input.oninput=draw
+  main.querySelector('#again').onclick=()=>{input.value=start;draw()}
+  if(copy)copy.onclick=async()=>{
+    const value=input.value.trim().split(/\s*[,，]\s*|\s+/).join(', ')
+    try{await navigator.clipboard.writeText(value);out.textContent='已复制 '+value}
+    catch{input.select();out.textContent='请手动复制所选数值。'}
+  }
+  draw()
+  if(id==='home')main.insertAdjacentHTML('beforeend','<h2>近期文章</h2>'+rows(items.slice(0,2))+'<h2>坐标基础</h2>'+rows(items.slice(2,4)))
+}
+function render(){
+  const id=location.hash.slice(1)||'home'
+  const active=({article:'blog',astro:'blog',intro:'learn',order:'learn'})[id]||id
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+active)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
+  if(['home','tool','lab'].includes(id))demo(id)
+  else if(Object.hasOwn(reading,id)){
+    const [text,next,label]=reading[id]
+    main.innerHTML=`<section><small>原型节选</small><h1>${items.find(i=>i[0]===id)[2]}</h1><p>${text}</p><a href="#${next}">${label}</a></section>`
+  }else if(id==='search'){
+    main.innerHTML='<section><h1>搜索</h1><input type="search" aria-label="搜索样例" placeholder="试试坐标"><div id="results"></div></section>'
+    const field=main.querySelector('input')
+    field.oninput=()=>{main.querySelector('#results').innerHTML=rows(items.filter(i=>i.slice(1).join('').toLowerCase().includes(field.value.trim().toLowerCase())))||'<p>没有匹配内容，请换一个词。</p>'}
+    field.oninput()
+  }else{
+    const blog=id==='blog'
+    main.innerHTML='<section><h1>'+(blog?'博客':'知识库 · 坐标基础')+'</h1>'+rows(blog?items.slice(0,2):items.slice(2,4))+'</section>'
+  }
+  window.scrollTo(0,0)
+  main.focus({preventScroll:true})
+}
+window.onhashchange=render
+render()
+</script>
+</html>

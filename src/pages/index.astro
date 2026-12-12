@@ -1,80 +1,61 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Coordinates from '../components/Coordinates.astro';
 import { categoryLabel } from '../config';
-import { getRecentPosts, getTagStats } from '../utils/posts';
-import { formatDate, toArchiveNumber } from '../utils/format';
+import { getRecentPosts } from '../utils/posts';
+import { catalog } from '../utils/catalog';
+import { formatDate } from '../utils/format';
 
-const recent = await getRecentPosts(5);
-const latest = recent[0];
-const tags = (await getTagStats()).slice(0, 8);
+const posts = await getRecentPosts(5);
+const { lessons, resources } = await catalog();
+const example = resources.get('post/coordinate-systems-guide');
+const lab = resources.get('lab/axis-swap');
 ---
 
 <BaseLayout>
-  <div class="home">
-    <div class="wrap">
-      <header class="masthead">
-        <p class="issue">二〇二六年十二月 · 冬</p>
-        <h1 class="masthead__title">洋葱书<span>Onion Book</span></h1>
-        <p class="masthead__lead">
-          GIS 开发者。写空间数据、前端与后端，也记工具与方法。这里放长一点的工程笔记，不追热点，写完再发。
-        </p>
-        <p class="masthead__meta">
-          已发布 {recent.length} 篇{latest && ` · 最近更新 ${formatDate(latest.pubDate)}`}
-        </p>
-      </header>
-
-      {
-        latest && (
-          <section class="feature" aria-labelledby="latest-title">
-            <p class="kicker">最近一篇</p>
-            <h2 id="latest-title" class="feature__title">
-              <a href={`/posts/${latest.slug}/`}>{latest.title}</a>
-            </h2>
-            <p class="feature__meta">
-              {formatDate(latest.pubDate)} · {categoryLabel(latest.category)} · {latest.readingMinutes} 分钟
-            </p>
-            <p class="feature__desc">{latest.description}</p>
-            <a class="read-link" href={`/posts/${latest.slug}/`}>读这一篇</a>
-          </section>
-        )
-      }
-
-      <section class="notes-index" aria-labelledby="notes-title">
-        <h2 id="notes-title">全部笔记</h2>
-        <ol class="notes">
-          {
-            recent.map((post, index) => (
-              <li class="note">
-                <span class="note__no">{toArchiveNumber(index)}</span>
-                <a class="note__title" href={`/posts/${post.slug}/`}>{post.title}</a>
-                <span class="note__meta">{formatDate(post.pubDate)} · {categoryLabel(post.category)}</span>
-              </li>
-            ))
-          }
-        </ol>
+  <div class="wrap home">
+    {example && lab && resources.has('tool/coordinate-check') && (
+      <section class="feature">
+        <div class="intro">
+          <a class="subject" href="/categories/gis/">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+            </svg>
+            空间数据专题
+          </a>
+          <h1>地图上的点，<br/>为什么跑偏了？</h1>
+          <p>试着交换经度和纬度，看看点位会发生什么变化。再从真实的工程案例里，学会排查坐标系与投影问题。</p>
+          <div class="actions">
+            <a href={example.url}>阅读工程案例 <span aria-hidden="true">→</span></a>
+            <a href={lab.url}>进入实验室 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <Coordinates mode="home" />
       </section>
-
-      <section class="topics" aria-labelledby="topics-title">
-        <h2 id="topics-title">主题</h2>
-        <ul class="topic-line">
-          {tags.map((tag) => (
-            <li><a href={tag.url}>{tag.tag}</a></li>
-          ))}
-        </ul>
-        <p>
-          五个分类：GIS 与空间数据、前端工程、后端与服务、工具与效率、随笔。
-          <a class="read-link" href="/categories/">看分类</a>
-        </p>
+    )}
+    <div class="feed">
+      <section>
+        <header class="feed-head"><h2>近期文章</h2><a href="/posts/">全部文章 →</a></header>
+        {posts.map(post => (
+          <a class="story" href={'/posts/' + post.slug + '/'}>
+            <div class="byline"><span>{categoryLabel(post.category)}</span>{formatDate(post.pubDate)}</div>
+            <h3>{post.title}</h3><p>{post.description}</p>
+          </a>
+        ))}
       </section>
-
-      <section class="about-note" aria-labelledby="about-title">
-        <h2 id="about-title">关于这条书桌</h2>
-        <p>
-          白天做 GIS 方向的前后端，晚上把遇到的问题写清楚。笔记以工程取舍为主：为什么这么做，哪里会出错，怎么验证。
-        </p>
-        <p>文章按分类与标签归档，站内搜索在本地完成，不接统计脚本。</p>
-        <a class="read-link" href="/about/">更多</a>
-      </section>
+      {lessons.length > 0 && <aside>
+        <header class="feed-head"><h2>知识库</h2><a href="/learn/">全部专题 →</a></header>
+        <div class="course">
+          <h3>坐标基础</h3>
+          {lessons.map(item => <a class="resource" href={'/learn/' + item.id + '/'}>
+            <small>第 {item.data.order} 节</small>{item.data.title}
+          </a>)}
+        </div>
+        <h2>动手实践</h2>
+        {[resources.get('tool/coordinate-check'), lab].map(item => item && (
+          <a class="resource" href={item.url}><small>{item.label}</small>{item.title}</a>
+        ))}
+      </aside>}
     </div>
   </div>
 </BaseLayout>

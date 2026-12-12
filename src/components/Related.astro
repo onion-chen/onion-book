@@ -1,0 +1,15 @@
+---
+import { catalog } from '../utils/catalog';
+interface Props { ids: string[] }
+const { ids } = Astro.props;
+const { resources } = await catalog();
+---
+{ids.length > 0 && (
+  <section class="related" data-pagefind-ignore>
+    <h2>继续探索</h2>
+    {ids.map(id => {
+      const item = resources.get(id)!;
+      return <a class="resource" href={item.url}><small>{item.label}</small>{item.title}</a>;
+    })}
+  </section>
+)}

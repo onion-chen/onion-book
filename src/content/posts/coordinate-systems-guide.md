@@ -6,6 +6,7 @@ updatedDate: 2026-11-20
 category: gis
 tags: ["坐标系", "地图"]
 featured: true
+related: [lesson/coordinates/order, tool/coordinate-check, lab/axis-swap]
 ---
 
 坐标系不是地图库里的一个配置项，而是整条空间数据链路的隐含契约。前端拿到的经纬度、后端入库的几何、切片服务使用的瓦片坐标，只要有一层假设不一致，最终展示出来的点位就会整体偏移。把这件事当成工程问题而不是数学问题来处理，先定义清楚每一层的坐标假设，再谈转换。

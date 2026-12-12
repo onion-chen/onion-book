@@ -6,6 +6,9 @@ const pages = [
   { name: '归档', url: '/posts/' },
   { name: '文章', url: '/posts/coordinate-systems-guide/' },
   { name: '搜索页', url: '/search/' },
+  { name: '知识库', url: '/learn/coordinates/order/' },
+  { name: '检查工具', url: '/tools/coordinate-check/' },
+  { name: '坐标实验', url: '/lab/axis-swap/' },
 ];
 
 for (const target of pages) {

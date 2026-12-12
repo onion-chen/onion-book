@@ -1,12 +1,12 @@
 ---
+import { SITE } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="搜索" description="在洋葱书的全部已发布文章中做离线全文搜索。" active="search">
-  <section class="content-page">
+<BaseLayout active="search" title="搜索" description="在洋葱书的博客、知识库、工具和实验室中做离线全文搜索。">
+  <section class="content-page search-page">
     <div class="wrap">
-      <h1 class="page-title">搜索全部文章</h1>
-      <p class="page-meta">输入至少 2 个字符。索引在构建时生成，检索在浏览器本地完成。</p>
+      <h1 class="page-title">搜索全站</h1>
 
       <div class="search-box">
         <div class="search-field">
@@ -17,12 +17,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <input
             id="search-page-input"
             type="search"
-            placeholder="搜索文章"
-            aria-label="搜索文章"
+            placeholder="输入关键词"
+            aria-label="搜索全站"
+            aria-describedby="search-page-status"
             autocomplete="off"
           />
+          <select id="scope" aria-label="搜索范围">
+            <option value="">全部栏目</option>
+            {SITE.nav.map(item => <option>{item.label}</option>)}
+          </select>
         </div>
-        <p id="search-page-status" class="search-status" aria-live="polite">输入至少 2 个字符</p>
+        <div class="search-feedback">
+          <p id="search-page-status" class="search-status" aria-live="polite">输入至少 2 个字符</p>
+          <a href="/search/" id="clear-search" hidden>清除筛选</a>
+        </div>
         <ul id="search-page-results" class="search-results"></ul>
         <p class="search-fallback" data-search-fallback>
           搜索需要 JavaScript 支持。你仍可以前往<a href="/posts/">文章归档</a>浏览全部文章。

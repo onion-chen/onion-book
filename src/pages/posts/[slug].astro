@@ -28,11 +28,11 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const post = toSummary(entry);
 const { prev, next } = await getAdjacentPosts(entry.id);
 ---
 
-<PostLayout post={post} prev={prev} next={next}>
+<PostLayout headings={headings} related={entry.data.related} post={post} prev={prev} next={next}>
   <Content />
 </PostLayout>

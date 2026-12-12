@@ -1,0 +1,123 @@
+---
+interface Props { mode: 'home' | 'tools' | 'lab' }
+const { mode } = Astro.props;
+const lab = mode === 'lab';
+const home = mode === 'home';
+const start = lab ? '30, 60' : '116.4, 39.9';
+---
+<div class="coordinates" data-mode={mode} data-pagefind-ignore>
+  <div class="atlas">
+    <svg viewBox="0 0 360 180" role="img" aria-label="世界经纬网示意图，每格三十度">
+      <defs>
+        <pattern id="net" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M30 0H0V30" fill="none" stroke="#76ac9d" stroke-width=".65"/>
+        </pattern>
+        <pattern id="dots" width="2.5" height="2.5" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".8" fill="#68ab95"/>
+        </pattern>
+      </defs>
+      <g transform="translate(180 90) scale(1 -1)" fill="url(#dots)" stroke="#7cb5a1" stroke-width=".4">
+        <path d="M-168 65l8 6 20-2 9 2 10-2 13 4 12-6 9 2 8-6-6-3-10 2 1-7 10-4 8 4-1 7 13-3 9-7-4-3-10-1-7-8-5-3-1-11-3 6-11-2-2-10 9-2 5 4-2-8 9-7 5-1-3-3-9 5-8 6-10 1-8 9-3 6 1-8-5 8-7 13 1 7-9 5-8 6-11-3-11-3 9 6-8 3Z"/>
+        <path d="M-80 8l8 4 15-4 8-7 14-6-4-12-6-9-9-7-7-11-5-8 3-4-9 3-2 15 1 17-7 9-2 8Z"/>
+        <path d="M-74 79l17 5 32-1 12-4-8-9-16-4-8-7-7 3-5 12ZM-95 77l11 5 16-1-12-7ZM-83 69l12 4 10-6-6-3ZM-24 66l9 1-3-4-5 1Z"/>
+        <path d="M-10 36l1 8 8 1 5 7 5 2 1 5-5-1 7 8 15 6 14-5 13 3 14-4 12 6 19 4 14-5 20 2 12-4 16 1 18-4-5-6-11-1-9-10 1 10-13-2-7-8-9-3-1-6-5-5-2 7-5-3 2-6-5-10-12-3-3-9-6 4 3-14-6 5-5 15-6-1-7-13-5 2-6 14-9 1-5 4-7-1 6-8-9-4-8 5-6 9-9 4-5 6-8 2-4-5-4 2-6 6-7-3-2-5Z"/>
+        <path d="M-17 15l3 10 10 11 15 1 3-4 10-2 8 1 11-19 9-1-10-13-2-11-5-8-3-10-8-6-7 1-6 17 1 10-5 10-11 2-8 2Z"/>
+        <path d="M112-22l9 4 6 5 8-1 7 4 4-9 8-6-4-10-9-4-8 6-8 1-10-3ZM166-46l6 6 5 5-2-7-6-5ZM95 5l8-5 3-6-6 4ZM107-6l11-2-3-2-9 2ZM109 2l9 5 2-8-7-3ZM130-3l10 1 11-7-9 1ZM122 18l4-8-4-2-2 7ZM130 32l7 4 6 8-2-9-8-4ZM48-13l2-5-5-7-1 7ZM-8 50l4 9 5-8ZM-11 52l3 4 1-4Z"/>
+      </g>
+      <rect width="360" height="180" fill="url(#net)"/>
+      <path d="M0 90H360M180 0V180" stroke="#529683" stroke-dasharray="2 2" stroke-width=".7"/>
+      <g class="pin" transform={lab ? 'translate(210 30)' : 'translate(296.4 50.1)'}>
+        <circle r="11" fill="#e9823d" opacity=".22"/>
+        <circle r="5" fill="#e77025" stroke="white" stroke-width="1.6"/>
+      </g>
+      {lab && <rect class="alternate" x="-7" y="-7" width="14" height="14" transform="translate(240 60)" stroke="#103d36" stroke-width="2" fill="none"/>}
+    </svg>
+  </div>
+  <div class="controls">
+    {mode === 'tools' && <label>输入顺序
+      <select><option value="lon">经度，纬度</option><option value="lat">纬度，经度</option></select>
+    </label>}
+    <div class="pair">
+      <label for="pair">{mode === 'tools' ? '坐标' : '经度，纬度'}</label>
+      <input id="pair" value={start} autocomplete="off" spellcheck="false" aria-describedby="feedback" />
+      <button class="swap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 7h17l-4-4M21 17H4l4 4"/>
+        </svg>交换{!home && '顺序'}
+      </button>
+    </div>
+    <div class="feedback">
+      <output id="feedback" aria-live="polite"></output>
+      <button class="reset">重置</button>
+      {mode === 'tools' && <button class="copy">复制结果</button>}
+    </div>
+  </div>
+  <noscript>上图为初始坐标示意。请启用 JavaScript 以更改点位。</noscript>
+</div>
+<script>
+  import { checkCoordinates } from '../features/coordinates/check';
+  const messages = {
+    invalid: '请填写两个十进制数，例如 116.4, 39.9',
+    valid: '坐标范围合法',
+    swap: '纬度越界，请检查是否需要交换顺序',
+    ambiguous: '两种顺序都合法，请核对数据源',
+    outside: '两种顺序均越界，请核对单位和原数据',
+  };
+
+  for (const panel of document.querySelectorAll<HTMLElement>('.coordinates')) {
+    const input = panel.querySelector('input')!;
+    const order = panel.querySelector('select');
+    const status = panel.querySelector('output')!;
+    const swap = panel.querySelector<HTMLButtonElement>('.swap')!;
+    const copy = panel.querySelector<HTMLButtonElement>('.copy');
+    const pin = panel.querySelector('.pin')!;
+    const alternate = panel.querySelector('.alternate');
+    const position = (x: number, y: number) => 'translate(' + (180 + x) + ' ' + (90 - y) + ')';
+
+    function update() {
+      const result = checkCoordinates(input.value, order?.value === 'lat');
+      status.textContent = messages[result.state];
+      status.dataset.state = result.state;
+      pin.setAttribute('visibility', result.current ? 'visible' : 'hidden');
+      alternate?.setAttribute('visibility', result.alternate ? 'visible' : 'hidden');
+      swap.disabled = result.state === 'invalid';
+      if (copy) copy.disabled = !result.current;
+      if (result.state === 'invalid') return;
+      const { lon, lat, parts, current, alternate: other } = result;
+      if (current) pin.setAttribute('transform', position(lon, lat));
+      if (alternate) {
+        if (other) alternate.setAttribute('transform', position(lat, lon));
+        status.textContent += '。圆点 ' + lon + ', ' + lat + (current ? '' : '（越界）')
+          + '　方框 ' + lat + ', ' + lon + (other ? '' : '（越界）');
+      }
+      swap.onclick = () => {
+        input.value = parts[1] + ', ' + parts[0];
+        update();
+      };
+      if (copy && current) {
+        const normalized = order?.value === 'lat' ? parts[1] + ', ' + parts[0] : parts.join(', ');
+        status.textContent += '。经度，纬度为 ' + normalized;
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(normalized);
+            status.textContent = '已复制 ' + normalized;
+          } catch {
+            input.value = normalized;
+            if (order) order.value = 'lon';
+            update();
+            input.select();
+            status.textContent = '请手动复制选中的结果';
+          }
+        };
+      }
+    }
+    input.oninput = update;
+    if (order) order.onchange = update;
+    panel.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
+      input.value = input.defaultValue;
+      if (order) order.selectedIndex = 0;
+      update();
+    };
+    update();
+  }
+</script>

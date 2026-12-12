@@ -1,4 +1,4 @@
-import { toTagPath } from './format';
+import { siteDate, toTagPath } from './format';
 import type {
   Adjacent,
   ArchiveEntry,
@@ -75,7 +75,7 @@ export function buildCategoryStats(
 export function buildArchiveGroups(entries: ArchiveEntry[]): ArchiveGroup[] {
   const groups = new Map<number, ArchiveEntry[]>();
   for (const entry of entries) {
-    const year = entry.post.pubDate.getFullYear();
+    const year = Number(siteDate(entry.post.pubDate).year);
     const items = groups.get(year);
     if (items) {
       items.push(entry);

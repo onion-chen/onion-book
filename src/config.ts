@@ -7,10 +7,10 @@ export const SITE = {
   tagline: '把空间数据、前端与后端工程写清楚。',
   email: 'onionbook@example.com',
   nav: [
-    { label: '文章', href: '/posts/' },
-    { label: '标签', href: '/tags/' },
-    { label: '分类', href: '/categories/' },
-    { label: '关于', href: '/about/' },
+    { key: 'posts', label: '博客', href: '/posts/' },
+    { key: 'learn', label: '知识库', href: '/learn/' },
+    { key: 'tools', label: '工具', href: '/tools/' },
+    { key: 'lab', label: '实验室', href: '/lab/' },
   ],
 };
 
