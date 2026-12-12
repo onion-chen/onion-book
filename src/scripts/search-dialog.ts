@@ -81,7 +81,11 @@ if (input && results && statusEl && scope && clear) {
       setStatus(found.results.length > 20 ? '仅展示前 20 条，请缩小关键词范围' : `找到 ${rows.length} 条相关内容`);
     } catch {
       if (current !== run) return;
-      setStatus('搜索暂不可用，请改用文章归档');
+      setStatus(
+        import.meta.env.DEV
+          ? '开发模式暂无搜索索引：先运行 npm run build，再刷新本页'
+          : '搜索暂不可用，请改用文章归档',
+      );
     }
   };
 

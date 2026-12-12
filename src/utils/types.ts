@@ -1,4 +1,4 @@
-export type CategoryKey = 'gis' | 'frontend' | 'backend' | 'tooling' | 'essay';
+export type CategoryKey = string;
 
 export interface PostSummary {
   slug: string;

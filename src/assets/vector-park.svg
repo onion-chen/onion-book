@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="560" viewBox="0 0 680 560" role="img" aria-labelledby="title desc">
+  <title id="title">公交站到公园西门的步行路线</title>
+  <desc id="desc">每个大格一百米。公交站 A 向东六十米到路口 B，再向北一百二十米到西门 G。公园长四百米、宽三百米，内有一处湖面。</desc>
+  <defs>
+    <pattern id="grid" x="70" y="480" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M0 100V0H100" fill="none" stroke="#bad0c8" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="680" height="560" rx="16" fill="#f5faf7"/>
+  <path fill="#cce9d7" d="M170 80H570V380H170Z"/>
+  <path fill="url(#grid)" d="M70 49H618V480H70Z"/>
+  <path d="M70 49V480H618" stroke="#617d74" fill="none" stroke-width="2"/>
+  <path d="M170 80H570V380H170Z" fill="none" stroke="#19654f" stroke-width="3"/>
+  <path d="M330 200H410V260H330Z" stroke="#227d98" stroke-width="2" fill="#bfe5f2"/>
+  <path d="M110 420H170V300" fill="none" stroke="white" stroke-width="12"/>
+  <path d="M110 420H170V300" fill="none" stroke="#c6531c" stroke-width="5"/>
+  <g fill="#c6531c" stroke="white" stroke-width="2">
+    <circle cx="110" cy="420" r="8"/><circle cx="170" cy="420" r="6"/><circle cx="170" cy="300" r="8"/>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18" fill="#415f55">
+    <g text-anchor="end">
+      <text x="58" y="486">0</text><text x="58" y="386">100</text><text x="58" y="286">200</text>
+      <text x="58" y="186">300</text><text x="58" y="86">400</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="170" y="510">100</text><text x="270" y="510">200</text><text x="370" y="510">300</text>
+      <text x="470" y="510">400</text><text x="570" y="510">500</text>
+      <text x="370" y="47">400 米</text>
+      <text x="370" y="149" font-weight="bold" font-size="24" fill="#103d36">公园</text>
+      <text x="370" y="237" fill="#154c67">湖面</text>
+    </g>
+    <text x="26" y="35">Y 北</text><text x="619" y="486">X 东</text>
+    <text x="584" y="237">300 米</text>
+    <g fill="#89340f" font-weight="bold">
+      <text x="84" y="453">A 站台</text><text x="187" y="427">B 路口</text><text x="187" y="306">G 西门</text>
+    </g>
+    <text x="365" y="449">每格 100 米</text>
+    <text x="70" y="543" font-size="16">局部平面坐标，单位为米</text>
+  </g>
+</svg>

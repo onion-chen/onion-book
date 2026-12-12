@@ -19,7 +19,7 @@ function makePost(overrides: Partial<PostSummary> & { slug: string }): PostSumma
     description: '一段足够长的描述文本',
     pubDate: new Date(2026, 0, 1),
     updatedDate: null,
-    category: 'essay',
+    category: 'analysis',
     tags: [],
     featured: false,
     readingMinutes: 1,
@@ -68,17 +68,23 @@ describe('sortPosts', () => {
 });
 
 describe('buildArchiveEntries', () => {
-  it('最新文章编号为 1，序列连续', () => {
+  it('最早文章编号为 1，新文章排在前面，筛选后沿用全站编号', () => {
     const posts = [
       makePost({ slug: 'a', pubDate: new Date(2026, 2, 1) }),
       makePost({ slug: 'b', pubDate: new Date(2026, 1, 1) }),
       makePost({ slug: 'c', pubDate: new Date(2026, 0, 1) }),
     ];
-    expect(buildArchiveEntries(posts).map((e) => e.number)).toEqual([1, 2, 3]);
+    const entries = buildArchiveEntries(posts);
+    expect(entries.map(e => e.number)).toEqual([3, 2, 1]);
+    expect(entries.slice(1)).toEqual(buildArchiveEntries(posts.slice(1)));
   });
 });
 
 describe('buildTagStats', () => {
+  it('无文章时不生成标签', () => {
+    expect(buildTagStats([])).toEqual([]);
+  });
+
   it('按计数倒序排列', () => {
     const posts = [
       makePost({ slug: 'a', tags: ['X'] }),
@@ -101,22 +107,11 @@ describe('buildTagStats', () => {
 });
 
 describe('buildCategoryStats', () => {
-  it('按固定顺序输出 5 个分类与计数', () => {
-    const categories = [
-      { key: 'gis' as const, label: 'GIS 与空间数据' },
-      { key: 'frontend' as const, label: '前端工程' },
-      { key: 'backend' as const, label: '后端与服务' },
-      { key: 'tooling' as const, label: '工具与效率' },
-      { key: 'essay' as const, label: '随笔' },
-    ];
-    const posts = [
-      makePost({ slug: 'a', category: 'gis' }),
-      makePost({ slug: 'b', category: 'gis' }),
-      makePost({ slug: 'c', category: 'essay' }),
-    ];
-    const stats = buildCategoryStats(posts, categories);
-    expect(stats.map((s) => s.key)).toEqual(['gis', 'frontend', 'backend', 'tooling', 'essay']);
-    expect(stats.map((s) => s.count)).toEqual([2, 0, 0, 0, 1]);
+  it('只生成已使用的分类并合并计数', () => {
+    expect(buildCategoryStats([])).toEqual([]);
+    expect(buildCategoryStats([{ category: '地图' }, { category: '地图' }])).toEqual([
+      { key: '地图', label: '地图', count: 2, url: '/categories/' + encodeURIComponent('地图') + '/' },
+    ]);
   });
 });
 

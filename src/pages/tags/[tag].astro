@@ -30,8 +30,8 @@ const posts = await getPostsByTag(tag);
       {
         posts.length > 0 ? (
           <ul class="entry-list">
-            {posts.map((post, index) => (
-              <PostListItem post={post} number={index + 1} />
+            {posts.map(({ post, number }) => (
+              <PostListItem post={post} number={number} />
             ))}
           </ul>
         ) : (

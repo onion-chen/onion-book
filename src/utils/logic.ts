@@ -36,7 +36,7 @@ export function sortPosts<T extends { slug: string; pubDate: Date }>(posts: T[])
 }
 
 export function buildArchiveEntries(posts: PostSummary[]): ArchiveEntry[] {
-  return posts.map((post, index) => ({ post, number: index + 1 }));
+  return posts.map((post, index) => ({ post, number: posts.length - index }));
 }
 
 export function buildTagStats(posts: ReadonlyArray<Pick<PostSummary, 'tags'>>): TagStat[] {
@@ -57,18 +57,17 @@ export function buildTagStats(posts: ReadonlyArray<Pick<PostSummary, 'tags'>>): 
 
 export function buildCategoryStats(
   posts: ReadonlyArray<Pick<PostSummary, 'category'>>,
-  categories: ReadonlyArray<{ key: CategoryKey; label: string }>,
 ): CategoryStat[] {
   const counts = new Map<CategoryKey, number>();
   for (const post of posts) {
     counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
   }
 
-  return categories.map(({ key, label }) => ({
+  return [...counts].map(([key, count]) => ({
     key,
-    label,
-    count: counts.get(key) ?? 0,
-    url: `/categories/${key}/`,
+    label: key,
+    count,
+    url: `/categories/${encodeURIComponent(key)}/`,
   }));
 }
 

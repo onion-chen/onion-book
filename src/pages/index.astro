@@ -2,32 +2,31 @@
 import { sitePath } from '../utils/site-path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Coordinates from '../components/Coordinates.astro';
-import { categoryLabel } from '../config';
 import { getRecentPosts } from '../utils/posts';
 import { catalog } from '../utils/catalog';
 import { formatDate } from '../utils/format';
 
 const posts = await getRecentPosts(5);
 const { lessons, resources } = await catalog();
-const example = resources.get('post/coordinate-systems-guide');
+const tool = resources.get('tool/coordinate-check');
 const lab = resources.get('lab/axis-swap');
 ---
 
 <BaseLayout>
   <div class="wrap home">
-    {example && lab && resources.has('tool/coordinate-check') && (
+    {tool && lab && (
       <section class="feature">
         <div class="intro">
-          <a class="subject" href={sitePath('/categories/gis/')}>
+          <span class="subject">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
             </svg>
             空间数据专题
-          </a>
+          </span>
           <h1>地图上的点，<br/>为什么跑偏了？</h1>
-          <p>试着交换经度和纬度，看看点位会发生什么变化。再从真实的工程案例里，学会排查坐标系与投影问题。</p>
+          <p>试着交换经度和纬度，看看点位会发生什么变化。了解经纬度的取值范围，判断什么时候需要核对数据源。</p>
           <div class="actions">
-            <a href={sitePath(example.url)}>阅读工程案例 <span aria-hidden="true">→</span></a>
+            <a href={sitePath(tool.url)}>检查经纬度 <span aria-hidden="true">→</span></a>
             <a href={sitePath(lab.url)}>进入实验室 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -37,26 +36,28 @@ const lab = resources.get('lab/axis-swap');
     <div class="feed">
       <section>
         <header class="feed-head"><h2>近期文章</h2><a href={sitePath('/posts/')}>全部文章 →</a></header>
+        {posts.length === 0 && <p class="page-meta">暂无已发布文章</p>}
         {posts.map(post => (
           <a class="story" href={sitePath('/posts/' + post.slug + '/')}>
-            <div class="byline"><span>{categoryLabel(post.category)}</span>{formatDate(post.pubDate)}</div>
+            <div class="byline"><span>{post.category}</span>{formatDate(post.pubDate)}</div>
             <h3>{post.title}</h3><p>{post.description}</p>
           </a>
         ))}
       </section>
-      {lessons.length > 0 && <aside>
+      <aside>
+        {lessons.length > 0 && <>
         <header class="feed-head"><h2>知识库</h2><a href={sitePath('/learn/')}>全部专题 →</a></header>
         <div class="course">
-          <h3>坐标基础</h3>
           {lessons.map(item => <a class="resource" href={sitePath('/learn/' + item.id + '/')}>
             <small>第 {item.data.order} 节</small>{item.data.title}
           </a>)}
         </div>
+        </>}
         <h2>动手实践</h2>
-        {[resources.get('tool/coordinate-check'), lab].map(item => item && (
+        {[tool, lab].map(item => item && (
           <a class="resource" href={sitePath(item.url)}><small>{item.label}</small>{item.title}</a>
         ))}
-      </aside>}
+      </aside>
     </div>
   </div>
 </BaseLayout>

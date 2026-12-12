@@ -27,7 +27,7 @@ const { title, description, related } = entry.data;
     <div class="wrap">
       <header>
         <a class="breadcrumb" href={sitePath(section.href)}>{section.label}</a>
-        {entry.collection === 'learn' && <span> / 坐标基础 / 第 {index + 1} 节</span>}
+        {entry.collection === 'learn' && <span> / 第 {index + 1} 节</span>}
         <h1 class="page-title" data-pagefind-meta="title">{title}</h1>
       </header>
       {entry.collection === 'learn' ? (

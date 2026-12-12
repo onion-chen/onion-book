@@ -4,7 +4,7 @@ description: 输入一对十进制度坐标，检查范围、交换顺序并复�
 pubDate: 2026-12-01
 topics: [gis, 坐标系]
 module: coordinate-check
-related: [lab/axis-swap, lesson/coordinates/order, post/coordinate-systems-guide]
+related: [lab/axis-swap]
 ---
 ## 输入与限制
 

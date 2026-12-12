@@ -4,9 +4,9 @@ import { expect, test } from '@playwright/test';
 const pages = [
   { name: '首页', url: '/' },
   { name: '归档', url: '/posts/' },
-  { name: '文章', url: '/posts/coordinate-systems-guide/' },
+  { name: '分类', url: '/categories/' },
   { name: '搜索页', url: '/search/' },
-  { name: '知识库', url: '/learn/coordinates/order/' },
+  { name: '知识库', url: '/learn/' },
   { name: '检查工具', url: '/tools/coordinate-check/' },
   { name: '坐标实验', url: '/lab/axis-swap/' },
 ];
@@ -25,11 +25,11 @@ for (const target of pages) {
   });
 }
 
-test('禁用 JavaScript 时文章内容可读', async ({ browser }) => {
+test('禁用 JavaScript 时工具说明可读', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/posts/coordinate-systems-guide/');
-  await expect(page.locator('h1')).toContainText('坐标系');
+  await page.goto('/tools/coordinate-check/');
+  await expect(page.locator('h1')).toContainText('经纬度检查');
   await expect(page.locator('article')).toBeVisible();
   await context.close();
 });

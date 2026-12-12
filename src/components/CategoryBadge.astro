@@ -1,7 +1,6 @@
 ---
 import { sitePath } from '../utils/site-path';
 import type { CategoryKey } from '../utils/types';
-import { categoryLabel } from '../config';
 
 interface Props {
   category: CategoryKey;
@@ -10,4 +9,4 @@ interface Props {
 const { category } = Astro.props;
 ---
 
-<a class="pill" href={sitePath(`/categories/${category}/`)}>{categoryLabel(category)}</a>
+<a class="pill" href={sitePath(`/categories/${encodeURIComponent(category)}/`)}>{category}</a>

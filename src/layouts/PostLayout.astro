@@ -2,7 +2,6 @@
 import { sitePath } from '../utils/site-path';
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../utils/format';
-import { categoryLabel } from '../config';
 import type { PostSummary } from '../utils/types';
 
 import Related from '../components/Related.astro';
@@ -16,18 +15,19 @@ interface Props {
 }
 
 const { post, prev, next, related, headings } = Astro.props;
+const sections = headings.filter(h => h.depth === 2);
 ---
 
 <BaseLayout title={post.title} description={post.description} active="posts">
   <article class="content-page" data-pagefind-body data-pagefind-filter="type:博客">
-    <div class="wrap">
+    <div class:list={['wrap', { 'post-with-toc': sections.length > 0 }]}>
       <header class="article">
         <h1 class="page-title" data-pagefind-meta="title" data-pagefind-weight="10">{post.title}</h1>
         <div class="page-meta">
           <span>发布于 {formatDate(post.pubDate)}</span>
           {post.updatedDate && <span>更新于 {formatDate(post.updatedDate)}</span>}
           <span class="sep" aria-hidden="true"></span>
-          <a class="pill pill--accent" href={sitePath(`/categories/${post.category}/`)}>{categoryLabel(post.category)}</a>
+          <a class="pill pill--accent" href={sitePath(`/categories/${encodeURIComponent(post.category)}/`)}>{post.category}</a>
           <span>{post.readingMinutes} 分钟阅读</span>
         </div>
         <ul class="pill-row">
@@ -38,12 +38,21 @@ const { post, prev, next, related, headings } = Astro.props;
         <p class="about-lead" data-pagefind-weight="5">{post.description}</p>
       </header>
 
+      {sections.length > 0 && (
+        <nav class="post-toc" aria-label="文章目录" data-pagefind-ignore>
+          <strong>文章目录</strong>
+          {sections.map(h => <a href={'#' + h.slug}>{h.text}</a>)}
+        </nav>
+      )}
+
       <div class="article">
+        {sections.length > 0 && <details class="post-toc-mobile" data-pagefind-ignore>
+          <summary>文章目录</summary>
+          <nav aria-label="文章目录">
+            {sections.map(h => <a class="resource" href={'#' + h.slug}>{h.text}</a>)}
+          </nav>
+        </details>}
         <div class="article-prose">
-          {headings.some(h => h.depth === 2) && <details data-pagefind-ignore>
-            <summary>文章目录</summary>
-            {headings.filter(h => h.depth === 2).map(h => <a class="resource" href={'#' + h.slug}>{h.text}</a>)}
-          </details>}
           <slot />
         </div>
 
@@ -79,7 +88,24 @@ const { post, prev, next, related, headings } = Astro.props;
             )
           }
         </nav>
+
       </div>
     </div>
   </article>
+
+  <a class="to-top" href="#content" aria-label="回到页面顶部" title="回到顶部" data-to-top hidden>
+    <span aria-hidden="true">↑</span>
+  </a>
+
+  <script is:inline>
+    (() => {
+      const button = document.querySelector('[data-to-top]');
+      if (!button) return;
+      const update = () => {
+        button.hidden = window.scrollY < 320;
+      };
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+    })();
+  </script>
 </BaseLayout>

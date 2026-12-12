@@ -17,7 +17,7 @@ const items = section === 'learn' ? lessons : published.filter(item => item.coll
 <BaseLayout title={title} active={section}>
   <section class="content-page"><div class="wrap">
     <h1 class="page-title">{title}</h1>
-    {section === 'learn' && <h2>坐标基础</h2>}
+    {items.length === 0 && <p class="page-meta">暂无已发布内容</p>}
     <ul class="taxonomy-list">
       {items.map(item => (
         <li><a href={sitePath(`/${section}/${item.id}/`)}>

@@ -2,8 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostListItem from '../../components/PostListItem.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import { CATEGORIES, categoryLabel } from '../../config';
-import { getPostsByCategory } from '../../utils/posts';
+import { getCategoryStats, getPostsByCategory } from '../../utils/posts';
 import type { CategoryKey } from '../../utils/types';
 
 interface Props {
@@ -11,14 +10,14 @@ interface Props {
 }
 
 export async function getStaticPaths() {
-  return CATEGORIES.map((category) => ({
+  return (await getCategoryStats()).map((category) => ({
     params: { category: category.key },
     props: { category: category.key },
   }));
 }
 
 const { category } = Astro.props;
-const label = categoryLabel(category);
+const label = category;
 const posts = await getPostsByCategory(category);
 ---
 
@@ -26,13 +25,13 @@ const posts = await getPostsByCategory(category);
   <section class="content-page">
     <div class="wrap">
       <h1 class="page-title">{label}</h1>
-      <p class="page-meta">共 {posts.length} 篇文章</p>
+      <p class="page-meta">{posts.length} 篇文章</p>
 
       {
         posts.length > 0 ? (
           <ul class="entry-list">
-            {posts.map((post, index) => (
-              <PostListItem post={post} number={index + 1} />
+            {posts.map(({ post, number }) => (
+              <PostListItem post={post} number={number} />
             ))}
           </ul>
         ) : (

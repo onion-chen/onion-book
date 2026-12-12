@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { CATEGORIES } from '../config';
 import {
   buildArchiveEntries,
   buildArchiveGroups,
@@ -12,6 +11,7 @@ import {
 import { readingTime } from './reading-time';
 import type {
   Adjacent,
+  ArchiveEntry,
   ArchiveGroup,
   CategoryKey,
   CategoryStat,
@@ -54,14 +54,14 @@ export async function getRecentPosts(limit: number): Promise<PostSummary[]> {
   return posts.slice(0, limit);
 }
 
-export async function getPostsByTag(tag: string): Promise<PostSummary[]> {
-  const posts = await getPublishedPosts();
-  return posts.filter((post) => post.tags.includes(tag));
+export async function getPostsByTag(tag: string): Promise<ArchiveEntry[]> {
+  const entries = buildArchiveEntries(await getPublishedPosts());
+  return entries.filter(({ post }) => post.tags.includes(tag));
 }
 
-export async function getPostsByCategory(category: CategoryKey): Promise<PostSummary[]> {
-  const posts = await getPublishedPosts();
-  return posts.filter((post) => post.category === category);
+export async function getPostsByCategory(category: CategoryKey): Promise<ArchiveEntry[]> {
+  const entries = buildArchiveEntries(await getPublishedPosts());
+  return entries.filter(({ post }) => post.category === category);
 }
 
 export async function getTagStats(): Promise<TagStat[]> {
@@ -69,7 +69,7 @@ export async function getTagStats(): Promise<TagStat[]> {
 }
 
 export async function getCategoryStats(): Promise<CategoryStat[]> {
-  return buildCategoryStats(await getPublishedPosts(), CATEGORIES);
+  return buildCategoryStats(await getPublishedPosts());
 }
 
 export async function getArchiveGroups(): Promise<ArchiveGroup[]> {

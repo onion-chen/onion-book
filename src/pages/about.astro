@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config';
-
-const directions = ['GIS 与空间数据', '前端工程', '后端与服务', '工具与效率'];
 ---
 
 <BaseLayout title="关于" description={SITE.description} active="about">
@@ -10,16 +8,10 @@ const directions = ['GIS 与空间数据', '前端工程', '后端与服务', '�
     <div class="wrap">
       <h1 class="page-title">关于洋葱书</h1>
 
-      <div class="about-grid">
+      <div class="article">
         <div class="about-lead stack-4">
           <p>我是一名 GIS 开发者，在洋葱书记录空间数据、前端和后端工程中的实践。</p>
-          <p>从博客里的工程案例出发，可以到知识库补充基础知识，用工具检查自己的数据，或在实验室观察参数变化。</p>
-          <p>坐标输入只在浏览器内存中处理。站内检索使用随站点生成的本地索引。</p>
         </div>
-
-        <ul class="topic-facts">
-          {directions.map((direction) => <li>{direction}</li>)}
-        </ul>
       </div>
     </div>
   </article>

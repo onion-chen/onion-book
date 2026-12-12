@@ -2,8 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
-const CATEGORY_KEYS = ['gis', 'frontend', 'backend', 'tooling', 'essay'] as const;
-
+const taxonomyName = z.string().trim().min(1).regex(/^[\p{L}\p{N}][\p{L}\p{N} ._+#-]*$/u);
 const date = z.preprocess(value => {
   // Markdown 解析器会把未加引号的纯日期转为 UTC 零点。
   if (value instanceof Date && value.getTime() % 86400000 === 0) {
@@ -23,8 +22,8 @@ const posts = defineCollection({
       pubDate: date,
       related,
       updatedDate: date.optional(),
-      category: z.enum(CATEGORY_KEYS),
-      tags: z.array(z.string().min(1).max(16)).max(8).default([]),
+      category: taxonomyName,
+      tags: z.array(taxonomyName.max(16)).max(8).default([]),
       draft: z.boolean().default(false),
       featured: z.boolean().default(false),
       cover: z.string().optional(),

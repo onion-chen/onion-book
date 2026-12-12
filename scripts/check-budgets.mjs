@@ -1,10 +1,13 @@
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist';
 const targets = [
-  { page: 'posts/coordinate-systems-guide/index.html', limit: 8 * 1024, label: '文章页' },
+  ...readdirSync(join(DIST, 'posts'), { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => ({ page: 'posts/' + entry.name + '/index.html', limit: 8 * 1024, label: entry.name })),
+  { page: 'tools/coordinate-check/index.html', limit: 8 * 1024, label: '工具页' },
   { page: 'search/index.html', limit: 16 * 1024, label: '搜索页初始' },
 ];
 

@@ -25,9 +25,8 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 for (const [name, url] of [
   ['home', '/'],
   ['archive', '/posts/'],
-  ['article', '/posts/coordinate-systems-guide/'],
   ['search', '/search/?q=坐标'],
-  ['lesson', '/learn/coordinates/order/'],
+  ['learn', '/learn/'],
   ['tool', '/tools/coordinate-check/'],
   ['lab', '/lab/axis-swap/'],
 ]) {

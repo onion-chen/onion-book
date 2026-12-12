@@ -6,11 +6,11 @@ import { getCategoryStats } from '../../utils/posts';
 const stats = await getCategoryStats();
 ---
 
-<BaseLayout title="分类" description="洋葱书的五个固定分类与文章数。" active="categories">
+<BaseLayout title="分类" description="洋葱书的GIS 开发分类与文章数。" active="categories">
   <section class="content-page">
     <div class="wrap">
       <h1 class="page-title">分类</h1>
-      <p class="page-meta">共 {stats.length} 个分类</p>
+      <p class="page-meta">{stats.length ? '共 ' + stats.length + ' 个分类' : '暂无分类'}</p>
 
       <ul class="taxonomy-list">
         {
