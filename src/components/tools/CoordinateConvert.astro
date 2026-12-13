@@ -1,0 +1,174 @@
+---
+---
+<div class="tool" data-pagefind-ignore>
+  <div class="tool-panel">
+    <div class="tool-grid">
+      <label class="tool-field">转换方向
+        <select id="cc-direction">
+          <option value="forward">经纬度 → 投影坐标</option>
+          <option value="inverse">投影坐标 → 经纬度</option>
+        </select>
+      </label>
+      <label class="tool-field">投影方式
+        <select id="cc-kind">
+          <option value="gk3">3 度带高斯-克吕格</option>
+          <option value="gk6">6 度带高斯-克吕格</option>
+          <option value="utm">UTM（北半球）</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="cc-forward" class="tool-grid">
+      <label class="tool-field">经度（十进制度或度分秒）
+        <input id="cc-lon" value="116.391" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="tool-field">纬度（十进制度或度分秒）
+        <input id="cc-lat" value="39.907" autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+
+    <div id="cc-inverse" class="tool-grid" hidden>
+      <label class="tool-field">带号
+        <input id="cc-zone" value="39" inputmode="numeric" autocomplete="off" />
+      </label>
+      <label class="tool-field">北坐标 X（米）
+        <input id="cc-north" value="4420000" inputmode="decimal" autocomplete="off" />
+      </label>
+      <label class="tool-field">东坐标 Y（米，可含带号前缀）
+        <input id="cc-east" value="500000" inputmode="decimal" autocomplete="off" />
+      </label>
+    </div>
+
+    <div class="tool-actions">
+      <button type="button" id="cc-run">转换</button>
+      <button type="button" class="tool-ghost" id="cc-copy">复制结果</button>
+    </div>
+    <output id="cc-status" class="tool-status" aria-live="polite"></output>
+    <pre id="cc-output" class="tool-output" aria-live="polite"></pre>
+  </div>
+
+  <div class="tool-panel">
+    <h2>批量转换</h2>
+    <p class="tool-note">每行“经度,纬度”，支持度分秒与逗号、分号、空格分隔；空行和 # 开头的行会跳过。</p>
+    <label class="tool-field" for="cc-batch">批量输入（每行 经度,纬度）</label>
+    <textarea id="cc-batch" rows="6" spellcheck="false">116.391,39.907
+113.264,23.129</textarea>
+    <div class="tool-actions">
+      <button type="button" id="cc-batch-run">转换 CSV</button>
+      <button type="button" class="tool-ghost" id="cc-batch-copy">复制 CSV</button>
+    </div>
+    <output id="cc-batch-status" class="tool-status" aria-live="polite"></output>
+    <textarea id="cc-batch-out" rows="6" readonly aria-label="批量转换结果"></textarea>
+  </div>
+</div>
+
+<script>
+  import {
+    batchConvert,
+    formatDms,
+    parseAngle,
+    project,
+    unproject,
+    zoneInfo,
+    type ProjectionKind,
+  } from '../../features/tools/coordinate-convert';
+
+  const direction = document.querySelector<HTMLSelectElement>('#cc-direction')!;
+  const kind = document.querySelector<HTMLSelectElement>('#cc-kind')!;
+  const forwardBox = document.querySelector<HTMLElement>('#cc-forward')!;
+  const inverseBox = document.querySelector<HTMLElement>('#cc-inverse')!;
+  const lonInput = document.querySelector<HTMLInputElement>('#cc-lon')!;
+  const latInput = document.querySelector<HTMLInputElement>('#cc-lat')!;
+  const zoneInput = document.querySelector<HTMLInputElement>('#cc-zone')!;
+  const northInput = document.querySelector<HTMLInputElement>('#cc-north')!;
+  const eastInput = document.querySelector<HTMLInputElement>('#cc-east')!;
+  const status = document.querySelector<HTMLOutputElement>('#cc-status')!;
+  const output = document.querySelector<HTMLPreElement>('#cc-output')!;
+  const batchInput = document.querySelector<HTMLTextAreaElement>('#cc-batch')!;
+  const batchOut = document.querySelector<HTMLTextAreaElement>('#cc-batch-out')!;
+  const batchStatus = document.querySelector<HTMLOutputElement>('#cc-batch-status')!;
+
+  const num = (value: string) => Number(value.replace(/,/g, '').trim());
+  const m = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const deg = (value: number) => value.toFixed(6) + '°';
+
+  function run() {
+    const projection = kind.value as ProjectionKind;
+    try {
+      if (direction.value === 'forward') {
+        const lon = parseAngle(lonInput.value);
+        const lat = parseAngle(latInput.value);
+        if (lon === null || lat === null) throw new Error('经纬度无法解析，请检查度分秒格式');
+        const point = project(lon, lat, projection);
+        output.textContent = [
+          `带号：${point.zone}`,
+          `中央经线：${deg(point.centralMeridian)}`,
+          `北坐标 X：${m(point.north)} 米`,
+          `东坐标 Y：${m(point.east)} 米`,
+          '',
+          `经度：${deg(lon)}（${formatDms(lon, 'lon')}）`,
+          `纬度：${deg(lat)}（${formatDms(lat, 'lat')}）`,
+        ].join('\n');
+      } else {
+        const zone = num(zoneInput.value);
+        const north = num(northInput.value);
+        const east = num(eastInput.value);
+        if (!Number.isInteger(zone)) throw new Error('带号必须是整数');
+        const point = unproject(north, east, projection, zone);
+        output.textContent = [
+          `经度：${deg(point.lon)}（${formatDms(point.lon, 'lon')}）`,
+          `纬度：${deg(point.lat)}（${formatDms(point.lat, 'lat')}）`,
+          '',
+          `带号：${zone}`,
+        ].join('\n');
+      }
+      status.textContent = '转换完成，结果保留 3 位小数（米）与 6 位小数（度）。';
+    } catch (error) {
+      output.textContent = '';
+      status.textContent = (error as Error).message;
+    }
+  }
+
+  function runBatch() {
+    const { rows, errors } = batchConvert(batchInput.value, kind.value as ProjectionKind);
+    const lines = ['lon,lat,zone,centralMeridian,north,east'];
+    for (const row of rows) {
+      lines.push([row.lon, row.lat, row.zone, row.centralMeridian, row.north.toFixed(3), row.east.toFixed(3)].join(','));
+    }
+    batchOut.value = rows.length ? lines.join('\n') : '';
+    batchStatus.textContent = errors.length
+      ? `转换 ${rows.length} 行，${errors.length} 行有问题：${errors.map((item) => `第 ${item.line} 行 ${item.message}`).join('；')}`
+      : `转换 ${rows.length} 行，全部完成。`;
+  }
+
+  async function copy(text: string, target: HTMLOutputElement) {
+    if (!text) {
+      target.textContent = '没有可复制的内容';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      target.textContent = '已复制到剪贴板';
+    } catch {
+      target.textContent = '复制被拒绝，请手动选择结果复制';
+    }
+  }
+
+  direction.addEventListener('change', () => {
+    const inverse = direction.value === 'inverse';
+    forwardBox.hidden = inverse;
+    inverseBox.hidden = !inverse;
+    if (inverse) {
+      const lon = parseAngle(lonInput.value);
+      if (lon !== null) zoneInput.value = String(zoneInfo(lon, kind.value as ProjectionKind).zone);
+    }
+    void run();
+  });
+  kind.addEventListener('change', run);
+  document.querySelector('#cc-run')!.addEventListener('click', run);
+  document.querySelector('#cc-batch-run')!.addEventListener('click', runBatch);
+  document.querySelector('#cc-copy')!.addEventListener('click', () => copy(output.textContent ?? '', status));
+  document.querySelector('#cc-batch-copy')!.addEventListener('click', () => copy(batchOut.value, batchStatus));
+
+  run();
+</script>

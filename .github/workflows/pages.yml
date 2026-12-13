@@ -1,4 +1,4 @@
-name: 部署洋葱书到 GitHub Pages
+name: 洋葱书
 
 on:
   push:

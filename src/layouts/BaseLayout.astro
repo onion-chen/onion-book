@@ -3,6 +3,7 @@ import { sitePath } from '../utils/site-path';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/site.css';
 import { SITE } from '../config';
+import ToTop from '../components/ToTop.astro';
 
 interface Props {
   title?: string;
@@ -28,7 +29,7 @@ const navItems = SITE.nav;
     <meta property="og:description" content={description} />
     <meta name="og:image" content={sitePath('/favicon.svg')} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f8f5ee" />
     <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
@@ -91,5 +92,7 @@ const navItems = SITE.nav;
         <span>&copy; {year}</span>
       </div>
     </footer>
+
+    <ToTop />
   </body>
 </html>

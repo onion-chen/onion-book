@@ -12,11 +12,16 @@ export function getStaticPaths() {
 const section = Astro.params.section as 'learn' | 'tools' | 'lab';
 const { title } = Astro.props;
 const { lessons, published } = await catalog();
-const items = section === 'learn' ? lessons : published.filter(item => item.collection === section);
+const items = section === 'learn'
+  ? lessons
+  : published
+    .filter(item => item.collection === section)
+    .sort((a, b) => ('order' in a.data ? a.data.order : 0) - ('order' in b.data ? b.data.order : 0));
 ---
 <BaseLayout title={title} active={section}>
   <section class="content-page"><div class="wrap">
     <h1 class="page-title">{title}</h1>
+    {section === 'tools' && <p class="page-meta">GIS 测算：坐标换算、图幅编号与地图比例尺，全部在浏览器本地计算。</p>}
     {items.length === 0 && <p class="page-meta">暂无已发布内容</p>}
     <ul class="taxonomy-list">
       {items.map(item => (

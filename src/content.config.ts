@@ -55,7 +55,10 @@ export const collections = {
   }),
   tools: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/tools' }),
-    schema: resource.extend({ module: z.literal('coordinate-check') }),
+    schema: resource.extend({
+      module: z.enum(['coordinate-convert', 'sheet-index', 'map-ruler']),
+      order: z.number().int().positive().default(50),
+    }),
   }),
   lab: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/lab' }),

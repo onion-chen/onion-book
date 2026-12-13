@@ -3,6 +3,9 @@ import { sitePath } from '../../utils/site-path';
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Coordinates from '../../components/Coordinates.astro';
+import CoordinateConvert from '../../components/tools/CoordinateConvert.astro';
+import SheetIndex from '../../components/tools/SheetIndex.astro';
+import MapRuler from '../../components/tools/MapRuler.astro';
 import Related from '../../components/Related.astro';
 import { SITE } from '../../config';
 import { catalog } from '../../utils/catalog';
@@ -15,27 +18,38 @@ export async function getStaticPaths() {
   }));
 }
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const section = SITE.nav.find(item => item.key === entry.collection)!;
 const { lessons } = await catalog();
 const chapters = lessons.filter(item => item.id.split('/')[0] === entry.id.split('/')[0]);
 const index = chapters.findIndex(item => item.id === entry.id);
+const sections = headings.filter(h => h.depth === 2);
 const { title, description, related } = entry.data;
 ---
 <BaseLayout title={title} description={description} active={entry.collection}>
   <article class="content-page" data-pagefind-body data-pagefind-filter={`type:${section.label}`}>
-    <div class="wrap">
+    <div class:list={['wrap', { 'learn-with-toc': entry.collection === 'learn' && sections.length > 0 }]}>
       <header>
         <a class="breadcrumb" href={sitePath(section.href)}>{section.label}</a>
         {entry.collection === 'learn' && <span> / 第 {index + 1} 节</span>}
         <h1 class="page-title" data-pagefind-meta="title">{title}</h1>
       </header>
-      {entry.collection === 'learn' ? (
-        <details data-pagefind-ignore>
-          <summary>章节目录</summary>
-          {chapters.map(item => <a class="resource" href={sitePath(`/learn/${item.id}/`)}>{item.data.title}</a>)}
-        </details>
-      ) : <Coordinates mode={entry.collection} />}
+      {entry.collection === 'learn' && sections.length > 0 && (
+        <>
+          <details class="learn-toc-mobile" data-pagefind-ignore>
+            <summary>章节目录</summary>
+            {sections.map(h => <a class="resource" href={'#' + h.slug}>{h.text}</a>)}
+          </details>
+          <nav class="learn-toc" aria-label="章节目录" data-pagefind-ignore>
+            <strong>章节目录</strong>
+            {sections.map(h => <a href={'#' + h.slug}>{h.text}</a>)}
+          </nav>
+        </>
+      )}
+      {entry.collection === 'lab' && <Coordinates mode="lab" />}
+      {entry.collection === 'tools' && entry.data.module === 'coordinate-convert' && <CoordinateConvert />}
+      {entry.collection === 'tools' && entry.data.module === 'sheet-index' && <SheetIndex />}
+      {entry.collection === 'tools' && entry.data.module === 'map-ruler' && <MapRuler />}
       <div class="article-prose"><Content /></div>
       {index >= 0 && <nav class="adjacent" data-pagefind-ignore>
         {chapters[index-1] && <a href={sitePath(`/learn/${chapters[index-1].id}/`)}>上一节　{chapters[index-1].data.title}</a>}

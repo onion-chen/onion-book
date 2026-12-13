@@ -4,7 +4,7 @@ description: 在同一张经纬网中对照交换前后的点位。
 pubDate: 2026-12-01
 topics: [gis, 坐标系]
 module: axis-swap
-related: [tool/coordinate-check]
+related: [tool/coordinate-convert]
 ---
 ## 为什么两个点都合法
 

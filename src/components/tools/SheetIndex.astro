@@ -1,0 +1,101 @@
+---
+---
+<div class="tool" data-pagefind-ignore>
+  <div class="tool-panel">
+    <div class="tool-grid">
+      <label class="tool-field">经度（十进制度或度分秒）
+        <input id="si-lon" value="116.391" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="tool-field">纬度
+        <input id="si-lat" value="39.907" autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+    <div class="tool-actions"><button type="button" id="si-run">计算图幅号</button></div>
+    <output id="si-status" class="tool-status" aria-live="polite"></output>
+    <p id="si-million" class="tool-note"></p>
+    <table class="tool-table">
+      <thead><tr><th>比例尺</th><th>图幅号</th><th>图幅范围</th></tr></thead>
+      <tbody id="si-rows"></tbody>
+    </table>
+  </div>
+
+  <div class="tool-panel">
+    <h2>图幅号反查</h2>
+    <div class="tool-grid">
+      <label class="tool-field">图幅号（如 J50 或 J50E001010）
+        <input id="si-code" value="J50E001010" autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+    <div class="tool-actions"><button type="button" id="si-parse">查询范围</button></div>
+    <output id="si-parse-status" class="tool-status" aria-live="polite"></output>
+    <pre id="si-parse-out" class="tool-output" aria-live="polite"></pre>
+  </div>
+</div>
+
+<script>
+  import { formatDms, parseAngle } from '../../features/tools/coordinate-convert';
+  import { parseSheetCode, sheetIndex } from '../../features/tools/sheet-index';
+
+  const lonInput = document.querySelector<HTMLInputElement>('#si-lon')!;
+  const latInput = document.querySelector<HTMLInputElement>('#si-lat')!;
+  const status = document.querySelector<HTMLOutputElement>('#si-status')!;
+  const million = document.querySelector<HTMLParagraphElement>('#si-million')!;
+  const tbody = document.querySelector<HTMLTableSectionElement>('#si-rows')!;
+  const codeInput = document.querySelector<HTMLInputElement>('#si-code')!;
+  const parseStatus = document.querySelector<HTMLOutputElement>('#si-parse-status')!;
+  const parseOut = document.querySelector<HTMLPreElement>('#si-parse-out')!;
+
+  const fixed = (value: number, kind: 'lat' | 'lon') => formatDms(value, kind);
+  const box = (b: { west: number; south: number; east: number; north: number }) =>
+    `${fixed(b.west, 'lon')} – ${fixed(b.east, 'lon')}，${fixed(b.south, 'lat')} – ${fixed(b.north, 'lat')}`;
+
+  function run() {
+    try {
+      const lon = parseAngle(lonInput.value);
+      const lat = parseAngle(latInput.value);
+      if (lon === null || lat === null) throw new Error('经纬度无法解析');
+      const result = sheetIndex(lon, lat);
+      million.textContent = `1:100 万图幅 ${result.million.code}，范围 ${box(result.million.bounds)}`;
+      tbody.replaceChildren();
+      for (const sheet of result.sheets) {
+        const tr = document.createElement('tr');
+        const scale = document.createElement('td');
+        scale.textContent = sheet.scale;
+        const code = document.createElement('td');
+        const codeEl = document.createElement('code');
+        codeEl.textContent = sheet.code;
+        code.append(codeEl);
+        const bounds = document.createElement('td');
+        bounds.textContent = box(sheet.bounds);
+        tr.append(scale, code, bounds);
+        tbody.append(tr);
+      }
+      status.textContent = '按国家标准图幅编号计算，行列号自北向南、自西向东从 001 开始。';
+    } catch (error) {
+      tbody.replaceChildren();
+      million.textContent = '';
+      status.textContent = (error as Error).message;
+    }
+  }
+
+  function parse() {
+    try {
+      const result = parseSheetCode(codeInput.value);
+      const lines = [
+        `图幅号：${result.code}`,
+        result.scale ? `比例尺：${result.scale}` : '比例尺：1:100 万',
+        `经度范围：${fixed(result.bounds.west, 'lon')} – ${fixed(result.bounds.east, 'lon')}`,
+        `纬度范围：${fixed(result.bounds.south, 'lat')} – ${fixed(result.bounds.north, 'lat')}`,
+      ];
+      parseOut.textContent = lines.join('\n');
+      parseStatus.textContent = '左上角为西北角，范围按图幅外框计算。';
+    } catch (error) {
+      parseOut.textContent = '';
+      parseStatus.textContent = (error as Error).message;
+    }
+  }
+
+  document.querySelector('#si-run')!.addEventListener('click', run);
+  document.querySelector('#si-parse')!.addEventListener('click', parse);
+  run();
+</script>

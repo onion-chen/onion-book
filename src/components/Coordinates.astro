@@ -1,5 +1,5 @@
 ---
-interface Props { mode: 'home' | 'tools' | 'lab' }
+interface Props { mode: 'home' | 'lab' }
 const { mode } = Astro.props;
 const lab = mode === 'lab';
 const home = mode === 'home';
@@ -34,11 +34,8 @@ const start = lab ? '30, 60' : '116.4, 39.9';
     </svg>
   </div>
   <div class="controls">
-    {mode === 'tools' && <label>输入顺序
-      <select><option value="lon">经度，纬度</option><option value="lat">纬度，经度</option></select>
-    </label>}
     <div class="pair">
-      <label for="pair">{mode === 'tools' ? '坐标' : '经度，纬度'}</label>
+      <label for="pair">经度，纬度</label>
       <input id="pair" value={start} autocomplete="off" spellcheck="false" aria-describedby="feedback" />
       <button class="swap">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -49,7 +46,6 @@ const start = lab ? '30, 60' : '116.4, 39.9';
     <div class="feedback">
       <output id="feedback" aria-live="polite"></output>
       <button class="reset">重置</button>
-      {mode === 'tools' && <button class="copy">复制结果</button>}
     </div>
   </div>
   <noscript>上图为初始坐标示意。请启用 JavaScript 以更改点位。</noscript>

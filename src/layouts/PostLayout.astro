@@ -92,20 +92,4 @@ const sections = headings.filter(h => h.depth === 2);
       </div>
     </div>
   </article>
-
-  <a class="to-top" href="#content" aria-label="回到页面顶部" title="回到顶部" data-to-top hidden>
-    <span aria-hidden="true">↑</span>
-  </a>
-
-  <script is:inline>
-    (() => {
-      const button = document.querySelector('[data-to-top]');
-      if (!button) return;
-      const update = () => {
-        button.hidden = window.scrollY < 320;
-      };
-      update();
-      window.addEventListener('scroll', update, { passive: true });
-    })();
-  </script>
 </BaseLayout>

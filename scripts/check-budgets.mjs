@@ -7,7 +7,9 @@ const targets = [
   ...readdirSync(join(DIST, 'posts'), { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => ({ page: 'posts/' + entry.name + '/index.html', limit: 8 * 1024, label: entry.name })),
-  { page: 'tools/coordinate-check/index.html', limit: 8 * 1024, label: '工具页' },
+  { page: 'tools/coordinate-convert/index.html', limit: 6 * 1024, label: '坐标转换' },
+  { page: 'tools/sheet-index/index.html', limit: 6 * 1024, label: '图幅号' },
+  { page: 'tools/map-ruler/index.html', limit: 6 * 1024, label: '地图算尺' },
   { page: 'search/index.html', limit: 16 * 1024, label: '搜索页初始' },
 ];
 

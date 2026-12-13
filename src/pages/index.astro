@@ -8,7 +8,7 @@ import { formatDate } from '../utils/format';
 
 const posts = await getRecentPosts(5);
 const { lessons, resources } = await catalog();
-const tool = resources.get('tool/coordinate-check');
+const tool = resources.get('tool/coordinate-convert');
 const lab = resources.get('lab/axis-swap');
 ---
 
@@ -26,7 +26,7 @@ const lab = resources.get('lab/axis-swap');
           <h1>地图上的点，<br/>为什么跑偏了？</h1>
           <p>试着交换经度和纬度，看看点位会发生什么变化。了解经纬度的取值范围，判断什么时候需要核对数据源。</p>
           <div class="actions">
-            <a href={sitePath(tool.url)}>检查经纬度 <span aria-hidden="true">→</span></a>
+            <a href={sitePath(tool.url)}>坐标换算 <span aria-hidden="true">→</span></a>
             <a href={sitePath(lab.url)}>进入实验室 <span aria-hidden="true">↗</span></a>
           </div>
         </div>

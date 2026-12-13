@@ -7,3 +7,4 @@ playwright-report/
 .taste-skill/
 *.log
 /docs/
+AGENTS.md

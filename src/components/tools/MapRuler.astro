@@ -1,0 +1,151 @@
+---
+---
+<div class="tool" data-pagefind-ignore>
+  <div class="tool-panel">
+    <h2>距离换算</h2>
+    <div class="tool-grid">
+      <label class="tool-field">比例尺 1:
+        <input id="mr-scale" value="10000" inputmode="numeric" autocomplete="off" />
+      </label>
+      <label class="tool-field">图上距离（厘米）
+        <input id="mr-map" value="3.2" inputmode="decimal" autocomplete="off" />
+      </label>
+      <label class="tool-field">实地距离（米）
+        <input id="mr-ground" value="320" inputmode="decimal" autocomplete="off" />
+      </label>
+    </div>
+    <div class="tool-actions">
+      <button type="button" id="mr-to-ground">图距 → 实地</button>
+      <button type="button" id="mr-to-map" class="tool-ghost">实地 → 图距</button>
+      <button type="button" id="mr-to-scale" class="tool-ghost">反推比例尺</button>
+    </div>
+    <output id="mr-status" class="tool-status" aria-live="polite"></output>
+  </div>
+
+  <div class="tool-panel">
+    <h2>面积换算</h2>
+    <div class="tool-grid">
+      <label class="tool-field">比例尺 1:
+        <input id="ma-scale" value="10000" inputmode="numeric" autocomplete="off" />
+      </label>
+      <label class="tool-field">图上面积（平方厘米）
+        <input id="ma-map" value="1" inputmode="decimal" autocomplete="off" />
+      </label>
+      <label class="tool-field">实地面积（平方米）
+        <input id="ma-ground" value="10000" inputmode="decimal" autocomplete="off" />
+      </label>
+    </div>
+    <div class="tool-actions">
+      <button type="button" id="ma-to-ground">图面积 → 实地</button>
+      <button type="button" id="ma-to-map" class="tool-ghost">实地 → 图面积</button>
+    </div>
+    <output id="ma-status" class="tool-status" aria-live="polite"></output>
+  </div>
+
+  <div class="tool-panel">
+    <h2>影像分辨率与比例尺</h2>
+    <div class="tool-grid">
+      <label class="tool-field">影像地面分辨率（米）
+        <input id="mi-gsd" value="0.2" inputmode="decimal" autocomplete="off" />
+      </label>
+      <label class="tool-field">屏幕 dpi
+        <input id="mi-dpi" value="96" inputmode="numeric" autocomplete="off" />
+      </label>
+    </div>
+    <div class="tool-actions">
+      <button type="button" id="mi-run">计算比例尺</button>
+    </div>
+    <output id="mi-status" class="tool-status" aria-live="polite"></output>
+    <p class="tool-note">推荐成图比例尺按“图上 0.1 毫米 ≈ 一个像元”估算；自然显示比例尺按屏幕像素物理尺寸估算，仅在像元按 1:1 显示时有意义。</p>
+  </div>
+</div>
+
+<script>
+  import {
+    areaFromMap,
+    formatScale,
+    groundFromMap,
+    gsdToScale,
+    mapAreaFromGround,
+    mapFromGround,
+    naturalScale,
+    scaleFromDistance,
+  } from '../../features/tools/map-ruler';
+
+  const value = (id: string) => {
+    const input = document.querySelector<HTMLInputElement>('#' + id)!;
+    return Number(input.value.replace(/,/g, '').trim());
+  };
+  const set = (id: string, text: string) => {
+    const input = document.querySelector<HTMLInputElement>('#' + id)!;
+    input.value = text;
+  };
+  const status = (id: string, text: string) => {
+    document.querySelector<HTMLOutputElement>('#' + id)!.textContent = text;
+  };
+  const num = (value: number, digits = 3) => Number(value.toFixed(digits)).toLocaleString('en-US');
+
+  document.querySelector('#mr-to-ground')!.addEventListener('click', () => {
+    try {
+      const ground = groundFromMap(value('mr-map'), value('mr-scale'));
+      set('mr-ground', num(ground));
+      status('mr-status', `图上 ${value('mr-map')} 厘米对应实地 ${num(ground)} 米（${num(ground / 1000)} 千米）。`);
+    } catch (error) {
+      status('mr-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#mr-to-map')!.addEventListener('click', () => {
+    try {
+      const map = mapFromGround(value('mr-ground'), value('mr-scale'));
+      set('mr-map', num(map));
+      status('mr-status', `实地 ${num(value('mr-ground'))} 米对应图上 ${num(map)} 厘米。`);
+    } catch (error) {
+      status('mr-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#mr-to-scale')!.addEventListener('click', () => {
+    try {
+      const scale = scaleFromDistance(value('mr-map'), value('mr-ground'));
+      set('mr-scale', String(Math.round(scale)));
+      status('mr-status', `按图上 ${value('mr-map')} 厘米、实地 ${num(value('mr-ground'))} 米反推，比例尺为 ${formatScale(scale)}。`);
+    } catch (error) {
+      status('mr-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#ma-to-ground')!.addEventListener('click', () => {
+    try {
+      const area = areaFromMap(value('ma-map'), value('ma-scale'));
+      set('ma-ground', num(area));
+      status('ma-status', `图上 ${value('ma-map')} 平方厘米对应实地 ${num(area)} 平方米，约 ${num(area / 10000)} 公顷。`);
+    } catch (error) {
+      status('ma-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#ma-to-map')!.addEventListener('click', () => {
+    try {
+      const area = mapAreaFromGround(value('ma-ground'), value('ma-scale'));
+      set('ma-map', num(area));
+      status('ma-status', `实地 ${num(value('ma-ground'))} 平方米对应图上 ${num(area)} 平方厘米。`);
+    } catch (error) {
+      status('ma-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#mi-run')!.addEventListener('click', () => {
+    try {
+      const gsd = value('mi-gsd');
+      const dpi = value('mi-dpi');
+      const mapping = gsdToScale(gsd);
+      const natural = naturalScale(gsd, dpi);
+      status('mi-status', `推荐成图比例尺 ${formatScale(mapping)}；${dpi} dpi 屏幕上的自然显示比例尺约 ${formatScale(natural)}。`);
+    } catch (error) {
+      status('mi-status', (error as Error).message);
+    }
+  });
+
+  document.querySelector('#mi-run')!.dispatchEvent(new Event('click'));
+</script>
